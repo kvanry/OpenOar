@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"measuremeal","appId":"1:28722317501:android:a21181f2c8a1eb0990cfd4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"measuremeal","configurations":{"android":"1:28722317501:android:a21181f2c8a1eb0990cfd4"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "measuremeal",
+          "appId": "1:28722317501:android:a21181f2c8a1eb0990cfd4",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "measuremeal",
+          "configurations": {
+            "android": "1:28722317501:android:a21181f2c8a1eb0990cfd4"
+          }
+        }
+      }
+    }
+  }
+}

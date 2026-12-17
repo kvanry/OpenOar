@@ -79,6 +79,7 @@ abstract final class AppTheme {
         TronCardTheme.dark,
         NeonButtonTheme.dark,
         TronRiverTheme.dark,
+        TronWorkoutGraphTheme.dark,
       ],
     );
   }
