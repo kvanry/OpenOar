@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_oar/app/di/service_locator.dart';
+import 'package:open_oar/core/l10n/l10n_x.dart';
 import 'package:open_oar/core/theme/app_theme.dart';
 import 'package:open_oar/features/auth/application/auth_cubit.dart';
 import 'package:open_oar/features/auth/application/auth_state.dart';
@@ -22,9 +23,11 @@ class OpenOarApp extends StatelessWidget {
     return BlocProvider<AuthCubit>(
       create: (_) => serviceLocator.createAuthCubit()..initialize(),
       child: MaterialApp(
-        title: 'Open Oar',
+        onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: const _AuthGate(),
       ),
     );

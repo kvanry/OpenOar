@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:open_oar/core/theme/app_colors.dart';
+import 'package:open_oar/core/l10n/l10n_x.dart';
+import 'package:open_oar/core/theme/theme_x.dart';
 import 'package:open_oar/features/auth/domain/entities/rower_profile.dart';
 
 /// Tappable card row representing a saved rower profile for 1-tap login.
@@ -17,7 +18,9 @@ class SavedProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = _initialsFor(profile.displayName);
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
+    final initials = _initialsFor(profile.displayName, l10n.defaultRowerInitial);
 
     return Material(
       color: Colors.transparent,
@@ -27,10 +30,10 @@ class SavedProfileTile extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.abyssalVoid.withValues(alpha: 0.72),
+            color: tron.canvasBackground.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: AppColors.hydroTeal.withValues(alpha: 0.45),
+              color: tron.secondaryAccent.withValues(alpha: 0.45),
               width: 1,
             ),
           ),
@@ -38,14 +41,14 @@ class SavedProfileTile extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: AppColors.electricCyan.withValues(alpha: 0.18),
+                backgroundColor: tron.primaryAccent.withValues(alpha: 0.18),
                 foregroundImage: profile.photoUrl != null
                     ? NetworkImage(profile.photoUrl!)
                     : null,
                 child: Text(
                   initials,
-                  style: const TextStyle(
-                    color: AppColors.electricCyan,
+                  style: TextStyle(
+                    color: tron.primaryAccent,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
@@ -60,8 +63,8 @@ class SavedProfileTile extends StatelessWidget {
                       profile.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.frostWhite,
+                      style: TextStyle(
+                        color: tron.primaryText,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -71,8 +74,8 @@ class SavedProfileTile extends StatelessWidget {
                       profile.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.mutedSteel,
+                      style: TextStyle(
+                        color: tron.mutedText,
                         fontSize: 12,
                       ),
                     ),
@@ -80,18 +83,18 @@ class SavedProfileTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Remove profile',
+                tooltip: l10n.removeProfileTooltip,
                 onPressed: onRemove,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close_rounded,
                   size: 18,
-                  color: AppColors.mutedSteel,
+                  color: tron.mutedText,
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16,
-                color: AppColors.electricCyan,
+                color: tron.primaryAccent,
               ),
             ],
           ),
@@ -100,9 +103,9 @@ class SavedProfileTile extends StatelessWidget {
     );
   }
 
-  String _initialsFor(String name) {
+  String _initialsFor(String name, String fallback) {
     final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'R';
+    if (parts.isEmpty || parts.first.isEmpty) return fallback;
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:open_oar/core/theme/app_colors.dart';
-import 'package:open_oar/core/theme/app_typography.dart';
+import 'package:open_oar/core/l10n/l10n_x.dart';
+import 'package:open_oar/core/theme/theme_x.dart';
 import 'package:open_oar/core/widgets/flowing_tron_river.dart';
 import 'package:open_oar/features/auth/application/auth_cubit.dart';
 import 'package:open_oar/features/auth/domain/entities/rower_profile.dart';
@@ -17,6 +17,10 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
+    final textTheme = context.textTheme;
+
     return Scaffold(
       body: FlowingTronRiver(
         speedMultiplier: 1.0,
@@ -35,13 +39,13 @@ class WelcomePage extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  'Welcome ${profile.displayName}',
+                  l10n.welcomeUser(profile.displayName),
                   textAlign: TextAlign.center,
-                  style: AppTypography.displayHero.copyWith(
+                  style: textTheme.displayLarge?.copyWith(
                     letterSpacing: 2.0,
                     shadows: [
                       Shadow(
-                        color: AppColors.electricCyan.withValues(alpha: 0.75),
+                        color: tron.primaryAccent.withValues(alpha: 0.75),
                         blurRadius: 24,
                       ),
                     ],
@@ -68,6 +72,9 @@ class _ExitProfileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -76,26 +83,26 @@ class _ExitProfileButton extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.gridSlate.withValues(alpha: 0.85),
+            color: tron.surfacePanel.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: AppColors.electricCyan.withValues(alpha: 0.5),
+              color: tron.primaryAccent.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.logout_rounded,
                 size: 17,
-                color: AppColors.electricCyan,
+                color: tron.primaryAccent,
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Exit Profile',
+              Text(
+                l10n.exitProfile,
                 style: TextStyle(
-                  color: AppColors.frostWhite,
+                  color: tron.primaryText,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -103,16 +110,16 @@ class _ExitProfileButton extends StatelessWidget {
               const SizedBox(width: 10),
               CircleAvatar(
                 radius: 12,
-                backgroundColor: AppColors.electricCyan.withValues(alpha: 0.2),
+                backgroundColor: tron.primaryAccent.withValues(alpha: 0.2),
                 foregroundImage: profile.photoUrl != null
                     ? NetworkImage(profile.photoUrl!)
                     : null,
                 child: Text(
                   profile.displayName.isNotEmpty
                       ? profile.displayName[0].toUpperCase()
-                      : 'R',
-                  style: const TextStyle(
-                    color: AppColors.electricCyan,
+                      : l10n.defaultRowerInitial,
+                  style: TextStyle(
+                    color: tron.primaryAccent,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),

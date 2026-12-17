@@ -41,3 +41,14 @@
   - Target locked **60 FPS** (or **120 FPS** on ProMotion/high-refresh displays).
   - Never allocate `Paint`, `Path`, or `Shader` objects inside `CustomPainter.paint()` on every frame—pre-allocate or cache them and mutate only transforms/uniforms.
   - Keep HUD overlays (`RepaintBoundary`) isolated from the 60/120 FPS game canvas so text repaints don't invalidate the entire scene.
+
+---
+
+## 5. Extendable Theme & Localization Architecture
+
+- **Semantic & Widget `ThemeExtension`s** (`lib/core/theme/`):
+  - `TronThemeExtension`: Semantic palette (`canvasBackground`, `surfacePanel`, `primaryAccent`, `secondaryAccent`, `sprintAccent`, `warningAccent`, `successAccent`, `primaryText`, `mutedText`) and `metricTabularStyle`, accessed via `context.tronTheme`.
+  - Widget-specific extensions (`TronCardTheme`, `NeonButtonTheme`, `TronRiverTheme`) registered in `AppTheme.dark` allow subtree-level overrides via `Theme(data: theme.copyWith(extensions: [...]))` while falling back to `.dark` defaults.
+  - Any new reusable custom widget should define its own `ThemeExtension<T>` with `copyWith` and `lerp`, register it in `AppTheme.dark`, and resolve it via `context.customTheme(fallback)`.
+- **Localization (`l10n`)** (`lib/l10n/` & `lib/core/l10n/l10n_x.dart`):
+  - All user-facing strings live in `lib/l10n/app_en.arb` and are accessed in widgets via `context.l10n`.

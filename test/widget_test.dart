@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:open_oar/core/l10n/l10n_x.dart';
 import 'package:open_oar/core/theme/app_theme.dart';
 import 'package:open_oar/features/auth/application/auth_cubit.dart';
 import 'package:open_oar/features/auth/application/auth_state.dart';
@@ -69,6 +70,8 @@ void main() {
           value: cubit,
           child: MaterialApp(
             theme: AppTheme.dark,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: BlocBuilder<AuthCubit, AuthState>(
               builder: (context, state) {
                 return switch (state) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:open_oar/core/theme/app_colors.dart';
-import 'package:open_oar/core/theme/app_typography.dart';
+import 'package:open_oar/core/l10n/l10n_x.dart';
+import 'package:open_oar/core/theme/theme_x.dart';
 import 'package:open_oar/core/widgets/flowing_tron_river.dart';
 import 'package:open_oar/core/widgets/neon_button.dart';
 import 'package:open_oar/core/widgets/tron_card.dart';
@@ -16,6 +16,10 @@ class ProfileLoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
+    final textTheme = context.textTheme;
+
     return Scaffold(
       body: FlowingTronRiver(
         speedMultiplier: 0.75,
@@ -47,12 +51,12 @@ class ProfileLoginPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'OPEN OAR',
+                            l10n.brandTitle,
                             textAlign: TextAlign.center,
-                            style: AppTypography.displayHero.copyWith(
+                            style: textTheme.displayLarge?.copyWith(
                               shadows: [
                                 Shadow(
-                                  color: AppColors.electricCyan.withValues(alpha: 0.65),
+                                  color: tron.primaryAccent.withValues(alpha: 0.65),
                                   blurRadius: 18,
                                 ),
                               ],
@@ -60,10 +64,10 @@ class ProfileLoginPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'SELECT ROWER PROFILE',
+                            l10n.selectRowerProfileSubtitle,
                             textAlign: TextAlign.center,
-                            style: AppTypography.labelMuted.copyWith(
-                              color: AppColors.electricCyan.withValues(alpha: 0.85),
+                            style: textTheme.labelMedium?.copyWith(
+                              color: tron.primaryAccent.withValues(alpha: 0.85),
                             ),
                           ),
                           const SizedBox(height: 28),
@@ -76,9 +80,9 @@ class ProfileLoginPage extends StatelessWidget {
                             const SizedBox(height: 20),
                           ],
                           if (savedProfiles.isNotEmpty) ...[
-                            const Text(
-                              'SAVED PROFILES',
-                              style: AppTypography.labelMuted,
+                            Text(
+                              l10n.savedProfilesSectionTitle,
+                              style: textTheme.labelMedium,
                             ),
                             const SizedBox(height: 12),
                             for (final profile in savedProfiles) ...[
@@ -98,12 +102,12 @@ class ProfileLoginPage extends StatelessWidget {
                           ],
                           NeonButton(
                             label: savedProfiles.isEmpty
-                                ? 'SIGN IN WITH GOOGLE'
-                                : 'ADD PROFILE WITH GOOGLE',
-                            icon: const Icon(
+                                ? l10n.signInWithGoogle
+                                : l10n.addProfileWithGoogle,
+                            icon: Icon(
                               Icons.login_rounded,
                               size: 20,
-                              color: AppColors.electricCyan,
+                              color: tron.primaryAccent,
                             ),
                             isLoading: isLoading,
                             onPressed: () =>
@@ -127,36 +131,29 @@ class ProfileLoginPage extends StatelessWidget {
     RowerProfile profile,
   ) async {
     final cubit = context.read<AuthCubit>();
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.gridSlate,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.neonMagenta, width: 1),
-          ),
-          title: const Text(
-            'Remove Profile?',
-            style: AppTypography.titleMedium,
-          ),
+          title: Text(l10n.removeProfileDialogTitle),
           content: Text(
-            'Remove ${profile.displayName} from saved profiles on this device?',
-            style: AppTypography.bodyMedium,
+            l10n.removeProfileDialogMessage(profile.displayName),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(
-                'CANCEL',
-                style: TextStyle(color: AppColors.mutedSteel),
+              child: Text(
+                l10n.cancelButtonUpper,
+                style: TextStyle(color: tron.mutedText),
               ),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(
-                'REMOVE',
-                style: TextStyle(color: AppColors.neonMagenta),
+              child: Text(
+                l10n.removeButtonUpper,
+                style: TextStyle(color: tron.sprintAccent),
               ),
             ),
           ],
@@ -181,24 +178,28 @@ class _ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tron = context.tronTheme;
+    final textTheme = context.textTheme;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
-        color: AppColors.neonMagenta.withValues(alpha: 0.12),
+        color: tron.sprintAccent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: AppColors.neonMagenta.withValues(alpha: 0.7),
+          color: tron.sprintAccent.withValues(alpha: 0.7),
           width: 1,
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
             child: Icon(
               Icons.warning_amber_rounded,
-              color: AppColors.neonMagenta,
+              color: tron.sprintAccent,
               size: 18,
             ),
           ),
@@ -206,17 +207,17 @@ class _ErrorBanner extends StatelessWidget {
           Expanded(
             child: SelectableText(
               message,
-              style: AppTypography.bodyMedium.copyWith(fontSize: 13),
+              style: textTheme.bodyMedium?.copyWith(fontSize: 13),
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss error',
+            tooltip: l10n.dismissErrorTooltip,
             onPressed: onDismiss,
             visualDensity: VisualDensity.compact,
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
               size: 16,
-              color: AppColors.mutedSteel,
+              color: tron.mutedText,
             ),
           ),
         ],

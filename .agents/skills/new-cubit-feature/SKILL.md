@@ -21,6 +21,9 @@ Follow this procedure whenever adding a new feature or screen to `open_oar`.
    - `data/`: Concrete repository implementations, DTOs, and data sources (USB, Firebase, Health, AI).
    - `application/`: `<Feature>Cubit` and immutable `<Feature>State` (Dart 3 `sealed class` or `Equatable`).
    - `presentation/`: Pages, widgets, and `BlocBuilder`/`BlocSelector` bindings.
+     - Add all user-facing copy to `lib/l10n/app_en.arb`, run `flutter gen-l10n`, and access strings via `context.l10n` (`lib/core/l10n/l10n_x.dart`).
+     - Read theme tokens via `context.tronTheme`, `context.colorScheme`, and `context.textTheme` (`lib/core/theme/theme_x.dart`)—never hardcode `AppColors` or `AppTypography`.
+     - For new reusable custom widgets, define a `ThemeExtension<T>` (with `copyWith` and `lerp`), register it in `AppTheme.dark`, and read it via `context.customTheme(fallback)`.
 2. **Design the Cubit & State**:
    - Keep state transitions explicit (`initial`, `loading`, `ready`, `failure`).
    - Cancel any `StreamSubscription`s or timers in `close()`.

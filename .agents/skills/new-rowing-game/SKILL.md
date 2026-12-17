@@ -27,6 +27,7 @@ Follow this procedure when building a new gamified workout mode (e.g., Pulse/Zon
    - Pre-allocate `Paint`, `Path`, and `Shader` objects outside `paint()`.
    - Wrap the HUD overlay in a separate `RepaintBoundary` from the water-grid canvas.
    - Use `FontFeature.tabularFigures()` on all live numeric readouts.
+   - Read colors and HUD styles from `context.tronTheme` / custom `ThemeExtension`s (`lib/core/theme/theme_x.dart`) and all HUD copy from `context.l10n` (`lib/l10n/app_en.arb`).
 4. **Test with Mock Rower**:
    - Verify gameplay end-to-end using `MockRowerRepository` across varied stroke rates (18–36 SPM) and sudden pauses/resumes.
 

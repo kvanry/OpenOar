@@ -1,35 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:open_oar/core/theme/app_colors.dart';
+import 'package:open_oar/core/theme/theme_x.dart';
 
 /// High-contrast Tron-styled button with subtle neon glow.
+///
+/// Styled by [NeonButtonTheme] from `Theme.of(context)` with optional
+/// per-instance overrides.
 class NeonButton extends StatelessWidget {
   const NeonButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
-    this.accentColor = AppColors.electricCyan,
+    this.accentColor,
     this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
-  final Color accentColor;
+  final Color? accentColor;
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
+    final buttonTheme = context.neonButtonTheme;
+    final resolvedAccent = accentColor ?? buttonTheme.accentColor;
     final enabled = onPressed != null && !isLoading;
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(buttonTheme.borderRadius),
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: accentColor.withValues(alpha: 0.25),
-                  blurRadius: 16,
+                  color: resolvedAccent.withValues(alpha: 0.25),
+                  blurRadius: buttonTheme.glowBlurRadius,
                   spreadRadius: 0,
                 ),
               ]
@@ -38,16 +43,18 @@ class NeonButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: accentColor.withValues(alpha: 0.16),
-          foregroundColor: AppColors.frostWhite,
-          disabledBackgroundColor: AppColors.gridSlate,
-          disabledForegroundColor: AppColors.mutedSteel,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          backgroundColor: resolvedAccent.withValues(alpha: 0.16),
+          foregroundColor: buttonTheme.foregroundColor,
+          disabledBackgroundColor: buttonTheme.disabledBackgroundColor,
+          disabledForegroundColor: buttonTheme.disabledForegroundColor,
+          padding: buttonTheme.padding,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(buttonTheme.borderRadius),
             side: BorderSide(
-              color: enabled ? accentColor : AppColors.mutedSteel.withValues(alpha: 0.4),
-              width: 1.4,
+              color: enabled
+                  ? resolvedAccent
+                  : buttonTheme.disabledForegroundColor.withValues(alpha: 0.4),
+              width: buttonTheme.borderWidth,
             ),
           ),
           elevation: 0,
@@ -58,7 +65,7 @@ class NeonButton extends StatelessWidget {
                 width: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: accentColor,
+                  color: resolvedAccent,
                 ),
               )
             : Row(
@@ -74,11 +81,7 @@ class NeonButton extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                      ),
+                      style: buttonTheme.labelStyle,
                     ),
                   ),
                 ],

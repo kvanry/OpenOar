@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:open_oar/core/theme/app_colors.dart';
+import 'package:open_oar/core/theme/theme_x.dart';
 
 /// Animated 60/120 FPS "Tron of Water Rowing" flowing river background.
 ///
@@ -46,6 +46,8 @@ class _FlowingTronRiverState extends State<FlowingTronRiver>
 
   @override
   Widget build(BuildContext context) {
+    final riverTheme = context.tronRiverTheme;
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -54,6 +56,7 @@ class _FlowingTronRiverState extends State<FlowingTronRiver>
             painter: _TronRiverPainter(
               animation: _controller,
               speedMultiplier: widget.speedMultiplier,
+              riverTheme: riverTheme,
             ),
             isComplex: true,
             willChange: true,
@@ -69,12 +72,14 @@ class _TronRiverPainter extends CustomPainter {
   _TronRiverPainter({
     required Animation<double> animation,
     required this.speedMultiplier,
+    required this.riverTheme,
   }) : super(repaint: animation) {
     _animation = animation;
   }
 
   late final Animation<double> _animation;
   final double speedMultiplier;
+  final TronRiverTheme riverTheme;
 
   // Pre-allocated paints & paths (never allocated inside paint()).
   final Paint _bgPaint = Paint();
@@ -96,6 +101,7 @@ class _TronRiverPainter extends CustomPainter {
 
   final Path _currentPath = Path();
   Size? _cachedSize;
+  TronRiverTheme? _cachedTheme;
   ui.Shader? _cachedBgShader;
   ui.Shader? _cachedHorizonShader;
 
@@ -104,16 +110,21 @@ class _TronRiverPainter extends CustomPainter {
   static const int _currentStreams = 5;
 
   void _ensureShaders(Size size, double horizonY) {
-    if (_cachedSize == size && _cachedBgShader != null) return;
+    if (_cachedSize == size &&
+        _cachedTheme == riverTheme &&
+        _cachedBgShader != null) {
+      return;
+    }
     _cachedSize = size;
+    _cachedTheme = riverTheme;
 
     _cachedBgShader = ui.Gradient.linear(
       Offset.zero,
       Offset(0, size.height),
-      const [
-        AppColors.abyssalVoid,
-        Color(0xFF070C18),
-        AppColors.gridSlate,
+      [
+        riverTheme.voidColor,
+        riverTheme.midDepthColor,
+        riverTheme.slateColor,
       ],
       const [0.0, 0.36, 1.0],
     );
@@ -122,8 +133,8 @@ class _TronRiverPainter extends CustomPainter {
       Offset(size.width * 0.5, horizonY),
       size.width * 0.55,
       [
-        AppColors.electricCyan.withValues(alpha: 0.30),
-        AppColors.hydroTeal.withValues(alpha: 0.12),
+        riverTheme.primaryGlowColor.withValues(alpha: 0.30),
+        riverTheme.secondaryGridColor.withValues(alpha: 0.12),
         Colors.transparent,
       ],
       const [0.0, 0.45, 1.0],
@@ -153,7 +164,7 @@ class _TronRiverPainter extends CustomPainter {
 
     // 3. Horizon crisp line
     _gridLinePaint
-      ..color = AppColors.electricCyan.withValues(alpha: 0.45)
+      ..color = riverTheme.primaryGlowColor.withValues(alpha: 0.45)
       ..strokeWidth = 1.4;
     canvas.drawLine(
       Offset(0, horizonY),
@@ -172,7 +183,9 @@ class _TronRiverPainter extends CustomPainter {
       final alpha = isCenterLane ? 0.38 : (0.24 - norm.abs() * 0.12).clamp(0.06, 0.24);
 
       _gridLinePaint
-        ..color = (isCenterLane ? AppColors.electricCyan : AppColors.hydroTeal)
+        ..color = (isCenterLane
+                ? riverTheme.primaryGlowColor
+                : riverTheme.secondaryGridColor)
             .withValues(alpha: alpha)
         ..strokeWidth = isCenterLane ? 1.5 : 1.0;
 
@@ -193,7 +206,7 @@ class _TronRiverPainter extends CustomPainter {
       final alpha = (curved * 0.42).clamp(0.02, 0.42);
 
       _gridLinePaint
-        ..color = AppColors.hydroTeal.withValues(alpha: alpha)
+        ..color = riverTheme.secondaryGridColor.withValues(alpha: alpha)
         ..strokeWidth = 0.8 + curved * 1.1;
 
       canvas.drawLine(Offset(0, y), Offset(width, y), _gridLinePaint);
@@ -221,7 +234,9 @@ class _TronRiverPainter extends CustomPainter {
       }
 
       final isPrimary = s == 2 || s == 1 || s == 3;
-      final baseColor = isPrimary ? AppColors.electricCyan : AppColors.hydroTeal;
+      final baseColor = isPrimary
+          ? riverTheme.primaryGlowColor
+          : riverTheme.secondaryGridColor;
       final pulse = 0.55 + 0.45 * math.sin(phase);
 
       _currentGlowPaint
@@ -243,7 +258,7 @@ class _TronRiverPainter extends CustomPainter {
       final radiusY = 6.0 + rippleProgress * 22.0;
       final alpha = (1.0 - rippleProgress) * 0.35;
 
-      _ripplePaint.color = AppColors.electricCyan.withValues(alpha: alpha);
+      _ripplePaint.color = riverTheme.primaryGlowColor.withValues(alpha: alpha);
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(vanishX, y),
@@ -257,6 +272,7 @@ class _TronRiverPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TronRiverPainter oldDelegate) {
-    return oldDelegate.speedMultiplier != speedMultiplier;
+    return oldDelegate.speedMultiplier != speedMultiplier ||
+        oldDelegate.riverTheme != riverTheme;
   }
 }

@@ -35,6 +35,7 @@
 
 ```bash
 flutter pub get          # Install dependencies
+flutter gen-l10n         # Generate AppLocalizations from lib/l10n/*.arb
 flutter analyze          # Static analysis (must pass cleanly)
 flutter test             # Run unit, Cubit, and widget tests
 ```
@@ -57,6 +58,14 @@ flutter test             # Run unit, Cubit, and widget tests
 4. **Dependency Boundaries**:
    - `domain/` must have **zero** Flutter UI (`material.dart`, `cupertino.dart`), Firebase, or USB plugin imports.
    - External integrations (USB Serial, Firebase, HealthKit/Health Connect, AI providers) belong in `data/` behind domain interfaces.
+5. **Localization (Zero Hardcoded UI Strings)**:
+   - **Never** hardcode user-facing strings in presentation widgets.
+   - Add all UI copy to `lib/l10n/app_en.arb` (with `@key` descriptions and placeholder metadata), run `flutter gen-l10n`, and access strings via `context.l10n` (`lib/core/l10n/l10n_x.dart`).
+   - Keep `domain/` and `application/` free of `BuildContext` and `AppLocalizations`—throw typed domain failures/codes and map them to localized copy in `presentation/`.
+6. **Extendable Theming (`ThemeExtension`)**:
+   - **Never** reference `AppColors.*` or `AppTypography.*` directly inside feature pages or custom widgets.
+   - Read colors and typography from `context.tronTheme`, `context.colorScheme`, and `context.textTheme` (`lib/core/theme/theme_x.dart`).
+   - When creating a new reusable custom widget with dedicated visual tokens, define an immutable `ThemeExtension<MyWidgetTheme>` (implementing `copyWith` and `lerp`), register its default instance in `AppTheme.dark`, and resolve it with `Theme.of(context).extension<MyWidgetTheme>() ?? MyWidgetTheme.dark` (or `context.customTheme(MyWidgetTheme.dark)`) so subtrees and future themes can override it cleanly.
 
 ---
 
@@ -81,3 +90,10 @@ Antigravity Skills (in `.agents/skills/`):
 - `new-cubit-feature` — Feature-first Cubit + repository + test workflow.
 - `new-rowing-game` — Building a new Tron-styled gamified workout mode.
 - `usb-serial-telemetry` — High-efficiency Isolate-based USB Serial & simulator work.
+
+## 6. Technical Environment Details
+
+Flutter 3.44.6 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision ee80f08bbf (5 months ago) • 2026-07-08 15:02:06 -0700
+Engine • hash d3a3293399556a85388faf8c6f0723a7a5597aa8 (revision 83675ed276) (5 months ago) • 2026-06-30 16:59:03.000Z
+Tools • Dart 3.12.2 • DevTools 2.57.0
