@@ -68,7 +68,11 @@ class ProfileLoginPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 28),
                           if (errorMessage != null) ...[
-                            _ErrorBanner(message: errorMessage),
+                            _ErrorBanner(
+                              message: errorMessage,
+                              onDismiss: () =>
+                                  context.read<AuthCubit>().clearError(),
+                            ),
                             const SizedBox(height: 20),
                           ],
                           if (savedProfiles.isNotEmpty) ...[
@@ -167,14 +171,18 @@ class ProfileLoginPage extends StatelessWidget {
 }
 
 class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
+  const _ErrorBanner({
+    required this.message,
+    required this.onDismiss,
+  });
 
   final String message;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
         color: AppColors.neonMagenta.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
@@ -186,16 +194,29 @@ class _ErrorBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            color: AppColors.neonMagenta,
-            size: 18,
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.warning_amber_rounded,
+              color: AppColors.neonMagenta,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: SelectableText(
               message,
               style: AppTypography.bodyMedium.copyWith(fontSize: 13),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Dismiss error',
+            onPressed: onDismiss,
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppColors.mutedSteel,
             ),
           ),
         ],

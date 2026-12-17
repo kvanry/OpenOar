@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:open_oar/features/auth/data/datasources/profile_local_store.dart';
 import 'package:open_oar/features/auth/domain/entities/rower_profile.dart';
@@ -61,14 +62,27 @@ class FirebaseAuthRepository implements AuthRepository {
     }
 
     try {
+      debugPrint('[OpenOar Auth] Initializing GoogleSignIn...');
       await _ensureGoogleInitialized();
+      debugPrint('[OpenOar Auth] GoogleSignIn initialized.');
 
       // Sign out of Google's current cached session first so the account picker
       // always lets the user choose any Google account for a new profile.
+      debugPrint('[OpenOar Auth] Calling GoogleSignIn.signOut()...');
       await _googleSignIn.signOut();
 
+      debugPrint('[OpenOar Auth] Calling GoogleSignIn.authenticate()...');
       final googleUser = await _googleSignIn.authenticate();
+      debugPrint(
+        '[OpenOar Auth] Google account selected: ${googleUser.email} '
+        '(name: ${googleUser.displayName})',
+      );
+
       final idToken = googleUser.authentication.idToken;
+      debugPrint(
+        '[OpenOar Auth] Google idToken present: ${idToken != null && idToken.isNotEmpty} '
+        '(length: ${idToken?.length ?? 0})',
+      );
 
       if (idToken == null || idToken.isEmpty) {
         throw const AuthException(
@@ -77,9 +91,11 @@ class FirebaseAuthRepository implements AuthRepository {
         );
       }
 
+      debugPrint('[OpenOar Auth] Signing into Firebase with Google credential...');
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       final userCredential = await _auth.signInWithCredential(credential);
       final user = userCredential.user;
+      debugPrint('[OpenOar Auth] Firebase signInWithCredential complete. uid=${user?.uid}');
 
       if (user == null) {
         throw const AuthException(
@@ -98,6 +114,7 @@ class FirebaseAuthRepository implements AuthRepository {
       }
 
       if (existing != null && existing.hasCompletedSetup) {
+        debugPrint('[OpenOar Auth] Existing profile found for ${user.uid}, auto-loading.');
         final refreshed = existing.copyWith(
           email: user.email ?? googleUser.email,
           photoUrl: user.photoURL ?? googleUser.photoUrl ?? existing.photoUrl,
@@ -108,6 +125,7 @@ class FirebaseAuthRepository implements AuthRepository {
         return refreshed;
       }
 
+      debugPrint('[OpenOar Auth] New profile ${user.uid}, requiring name setup.');
       final pendingProfile = RowerProfile(
         id: user.uid,
         displayName: user.displayName ?? googleUser.displayName ?? '',
@@ -120,32 +138,57 @@ class FirebaseAuthRepository implements AuthRepository {
 
       await _upsertProfile(pendingProfile, activate: false);
       return pendingProfile;
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
+    } on GoogleSignInException catch (e, st) {
+      debugPrint(
+        '[OpenOar Auth] GoogleSignInException: code=${e.code.name}, '
+        'description=${e.description}, details=${e.details}\n$st',
+      );
+      if (_isPureUserCancellation(e)) {
         throw const AuthException(
           AuthErrorCode.cancelled,
           'Google Sign-In was cancelled.',
         );
       }
+      final detail = e.description?.trim();
+      final detailSuffix =
+          (detail != null && detail.isNotEmpty) ? ': $detail' : '';
       throw AuthException(
         AuthErrorCode.unknown,
-        e.description ?? 'Google Sign-In failed (${e.code.name}).',
+        'Google Sign-In failed (${e.code.name}$detailSuffix). '
+        'Please try again or contact support if this persists.',
       );
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, st) {
+      debugPrint(
+        '[OpenOar Auth] FirebaseAuthException: code=${e.code}, '
+        'message=${e.message}\n$st',
+      );
       if (e.code == 'network-request-failed') {
         throw const AuthException(
           AuthErrorCode.networkError,
           'Network error during sign-in. Check your connection and try again.',
         );
       }
+      if (e.code == 'user-disabled') {
+        throw const AuthException(
+          AuthErrorCode.unknown,
+          'This account has been disabled (user-disabled). '
+          'Please contact support.',
+        );
+      }
       throw AuthException(
         AuthErrorCode.unknown,
-        e.message ?? 'Firebase authentication failed (${e.code}).',
+        'Authentication failed (${e.code}): '
+        '${e.message ?? 'Please try again or contact support.'}',
       );
-    } on AuthException {
+    } on AuthException catch (e, st) {
+      debugPrint('[OpenOar Auth] AuthException: ${e.code} - ${e.message}\n$st');
       rethrow;
-    } catch (e) {
-      throw AuthException(AuthErrorCode.unknown, e.toString());
+    } catch (e, st) {
+      debugPrint('[OpenOar Auth] Unexpected error: $e\n$st');
+      throw AuthException(
+        AuthErrorCode.unknown,
+        'Unexpected sign-in error: $e. Please try again or contact support.',
+      );
     }
   }
 
@@ -218,6 +261,15 @@ class FirebaseAuthRepository implements AuthRepository {
         await _auth.signOut();
       }
     }
+  }
+
+  bool _isPureUserCancellation(GoogleSignInException e) {
+    if (e.code != GoogleSignInExceptionCode.canceled) return false;
+    final desc = e.description?.trim().toLowerCase() ?? '';
+    if (desc.isEmpty) return true;
+    return desc == 'canceled' ||
+        desc == 'cancelled' ||
+        desc.contains('user cancel');
   }
 
   Future<void> _upsertProfile(

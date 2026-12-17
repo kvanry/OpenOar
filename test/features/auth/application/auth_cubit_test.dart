@@ -163,6 +163,43 @@ void main() {
     );
 
     blocTest<AuthCubit, AuthState>(
+      'signInWithGoogle bubbles up non-cancellation errors to UI',
+      build: () {
+        when(() => repository.signInWithGoogle()).thenThrow(
+          const AuthException(
+            AuthErrorCode.unknown,
+            'Google Sign-In failed (canceled: [16] Account reauth failed.).',
+          ),
+        );
+        when(() => repository.loadSavedProfiles())
+            .thenAnswer((_) async => [profileB]);
+        return AuthCubit(authRepository: repository);
+      },
+      act: (cubit) => cubit.signInWithGoogle(),
+      expect: () => [
+        const AuthLoading(message: 'Connecting to Google...'),
+        AuthUnauthenticated(
+          savedProfiles: [profileB],
+          errorMessage:
+              'Google Sign-In failed (canceled: [16] Account reauth failed.).',
+        ),
+      ],
+    );
+
+    blocTest<AuthCubit, AuthState>(
+      'clearError dismisses visible error message while keeping saved profiles',
+      build: () => AuthCubit(authRepository: repository),
+      seed: () => AuthUnauthenticated(
+        savedProfiles: [profileB],
+        errorMessage: 'Some error',
+      ),
+      act: (cubit) => cubit.clearError(),
+      expect: () => [
+        AuthUnauthenticated(savedProfiles: [profileB]),
+      ],
+    );
+
+    blocTest<AuthCubit, AuthState>(
       'switchProfile activates saved profile without calling signInWithGoogle',
       build: () {
         when(() => repository.switchProfile('uid-b'))

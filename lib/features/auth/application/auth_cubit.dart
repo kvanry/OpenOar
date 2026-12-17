@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_oar/features/auth/application/auth_state.dart';
 import 'package:open_oar/features/auth/domain/entities/rower_profile.dart';
@@ -47,6 +48,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Triggers Google Sign-In + Firebase Auth to add or refresh a profile.
   Future<void> signInWithGoogle() async {
+    debugPrint('[OpenOar AuthCubit] signInWithGoogle() started');
     final previousProfiles = _currentProfiles;
     emit(AuthLoading(
       savedProfiles: previousProfiles,
@@ -56,6 +58,10 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final profile = await _authRepository.signInWithGoogle();
       final profiles = await _authRepository.loadSavedProfiles();
+      debugPrint(
+        '[OpenOar AuthCubit] signInWithGoogle() succeeded: '
+        'uid=${profile.id}, hasCompletedSetup=${profile.hasCompletedSetup}',
+      );
 
       if (!profile.hasCompletedSetup) {
         emit(AuthProfileSetupRequired(
@@ -69,12 +75,17 @@ class AuthCubit extends Cubit<AuthState> {
         ));
       }
     } on AuthException catch (e) {
+      debugPrint(
+        '[OpenOar AuthCubit] signInWithGoogle() AuthException: '
+        '${e.code} - ${e.message}',
+      );
       final profiles = await _safeLoadProfiles(previousProfiles);
       emit(AuthUnauthenticated(
         savedProfiles: profiles,
         errorMessage: e.code == AuthErrorCode.cancelled ? null : e.message,
       ));
     } catch (e) {
+      debugPrint('[OpenOar AuthCubit] signInWithGoogle() error: $e');
       final profiles = await _safeLoadProfiles(previousProfiles);
       emit(AuthUnauthenticated(
         savedProfiles: profiles,
@@ -176,6 +187,14 @@ class AuthCubit extends Cubit<AuthState> {
     await _authRepository.removeProfile(profileId);
     final profiles = await _safeLoadProfiles(_currentProfiles);
     emit(AuthUnauthenticated(savedProfiles: profiles));
+  }
+
+  /// Clears any visible error banner on the login screen.
+  void clearError() {
+    final current = state;
+    if (current is AuthUnauthenticated && current.errorMessage != null) {
+      emit(AuthUnauthenticated(savedProfiles: current.savedProfiles));
+    }
   }
 
   Future<List<RowerProfile>> _safeLoadProfiles(
