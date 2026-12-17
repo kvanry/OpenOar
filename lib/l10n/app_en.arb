@@ -1,0 +1,243 @@
+{
+  "@@locale": "en",
+  "appTitle": "Open Oar",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "brandTitle": "OPEN OAR",
+  "@brandTitle": {
+    "description": "Uppercase brand wordmark shown on the login screen"
+  },
+  "selectRowerProfileSubtitle": "SELECT ROWER PROFILE",
+  "@selectRowerProfileSubtitle": {
+    "description": "Subtitle below the brand title on the login screen"
+  },
+  "savedProfilesSectionTitle": "SAVED PROFILES",
+  "@savedProfilesSectionTitle": {
+    "description": "Section header above the list of saved rower profiles"
+  },
+  "signInWithGoogle": "SIGN IN WITH GOOGLE",
+  "@signInWithGoogle": {
+    "description": "Primary login button label when no saved profiles exist"
+  },
+  "addProfileWithGoogle": "ADD PROFILE WITH GOOGLE",
+  "@addProfileWithGoogle": {
+    "description": "Primary login button label when saved profiles already exist"
+  },
+  "removeProfileDialogTitle": "Remove Profile?",
+  "@removeProfileDialogTitle": {
+    "description": "Confirmation dialog title when removing a saved profile"
+  },
+  "removeProfileDialogMessage": "Remove {displayName} from saved profiles on this device?",
+  "@removeProfileDialogMessage": {
+    "description": "Confirmation dialog body when removing a saved profile",
+    "placeholders": {
+      "displayName": {
+        "type": "String",
+        "example": "Kody"
+      }
+    }
+  },
+  "cancelButtonUpper": "CANCEL",
+  "@cancelButtonUpper": {
+    "description": "Uppercase cancel action label"
+  },
+  "removeButtonUpper": "REMOVE",
+  "@removeButtonUpper": {
+    "description": "Uppercase destructive remove action label"
+  },
+  "dismissErrorTooltip": "Dismiss error",
+  "@dismissErrorTooltip": {
+    "description": "Tooltip for closing an error banner"
+  },
+  "removeProfileTooltip": "Remove profile",
+  "@removeProfileTooltip": {
+    "description": "Tooltip for removing a saved profile from the list"
+  },
+  "setupProfileTitle": "SETUP PROFILE",
+  "@setupProfileTitle": {
+    "description": "Headline on the first-time profile setup screen"
+  },
+  "yourNameLabel": "YOUR NAME",
+  "@yourNameLabel": {
+    "description": "Label above the rower name input field"
+  },
+  "enterRowerNameHint": "Enter your rower name",
+  "@enterRowerNameHint": {
+    "description": "Hint text inside the rower name input field"
+  },
+  "saveAndContinue": "SAVE & CONTINUE",
+  "@saveAndContinue": {
+    "description": "Submit button label on the profile setup screen"
+  },
+  "welcomeUser": "Welcome {displayName}",
+  "@welcomeUser": {
+    "description": "Greeting shown on the welcome screen after login",
+    "placeholders": {
+      "displayName": {
+        "type": "String",
+        "example": "Kody"
+      }
+    }
+  },
+  "exitProfile": "Exit Profile",
+  "@exitProfile": {
+    "description": "Button label to switch away from the active rower profile"
+  },
+  "defaultRowerInitial": "R",
+  "@defaultRowerInitial": {
+    "description": "Fallback single-character avatar initial when a rower name is empty"
+  },
+  "dashboardGreeting": "COMMAND DECK • {displayName}",
+  "@dashboardGreeting": {
+    "description": "Dashboard header greeting for the active rower",
+    "placeholders": {
+      "displayName": {
+        "type": "String",
+        "example": "Kody"
+      }
+    }
+  },
+  "dashboardSubtitle": "READY FOR LAUNCH",
+  "@dashboardSubtitle": {
+    "description": "Subtitle below the dashboard greeting"
+  },
+  "startGameButton": "START GAME",
+  "@startGameButton": {
+    "description": "Primary dummy button to launch gamified rowing mode"
+  },
+  "freeRowButton": "FREE ROW",
+  "@freeRowButton": {
+    "description": "Secondary dummy button to launch open free-row mode"
+  },
+  "startGameComingSoon": "Game mode launching soon — connect your rower to play.",
+  "@startGameComingSoon": {
+    "description": "Snackbar message when tapping the dummy Start Game button"
+  },
+  "freeRowComingSoon": "Free Row mode launching soon — telemetry deck standing by.",
+  "@freeRowComingSoon": {
+    "description": "Snackbar message when tapping the dummy Free Row button"
+  },
+  "todaysPlansTitle": "TODAY'S PLANS",
+  "@todaysPlansTitle": {
+    "description": "Section title for today's workout plans card"
+  },
+  "noPlansToday": "No plans scheduled for today.",
+  "@noPlansToday": {
+    "description": "Empty state copy when no daily plans exist"
+  },
+  "planTargetSummary": "{distance}m • {minutes} min",
+  "@planTargetSummary": {
+    "description": "Compact distance and duration target for a daily plan item",
+    "placeholders": {
+      "distance": {
+        "type": "int",
+        "example": "3000"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "activeGoalsTitle": "ACTIVE GOALS",
+  "@activeGoalsTitle": {
+    "description": "Section title for active rowing goals"
+  },
+  "recentWorkoutsTitle": "7-DAY TELEMETRY",
+  "@recentWorkoutsTitle": {
+    "description": "Section title for the recent workouts multi-metric graph"
+  },
+  "metricDistanceLabel": "DISTANCE (M)",
+  "@metricDistanceLabel": {
+    "description": "Legend label for distance per day on the graph"
+  },
+  "metricCaloriesLabel": "CALORIES (KCAL)",
+  "@metricCaloriesLabel": {
+    "description": "Legend label for calories burned per day on the graph"
+  },
+  "metricDurationLabel": "ACTIVE (MIN)",
+  "@metricDurationLabel": {
+    "description": "Legend label for active minutes per day on the graph"
+  },
+  "totalDistanceStat": "{meters} m",
+  "@totalDistanceStat": {
+    "description": "Formatted total distance stat in meters",
+    "placeholders": {
+      "meters": {
+        "type": "int",
+        "example": "33450"
+      }
+    }
+  },
+  "totalCaloriesStat": "{calories} kcal",
+  "@totalCaloriesStat": {
+    "description": "Formatted total calories stat",
+    "placeholders": {
+      "calories": {
+        "type": "int",
+        "example": "2385"
+      }
+    }
+  },
+  "totalDurationStat": "{minutes} min",
+  "@totalDurationStat": {
+    "description": "Formatted total active minutes stat",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "goalProgressMeters": "{current} / {target} m",
+  "@goalProgressMeters": {
+    "description": "Progress text for a distance goal",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "33450"
+      },
+      "target": {
+        "type": "int",
+        "example": "40000"
+      }
+    }
+  },
+  "goalProgressCalories": "{current} / {target} kcal",
+  "@goalProgressCalories": {
+    "description": "Progress text for a calories goal",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2385"
+      },
+      "target": {
+        "type": "int",
+        "example": "3000"
+      }
+    }
+  },
+  "goalProgressGeneric": "{current} / {target}",
+  "@goalProgressGeneric": {
+    "description": "Generic progress text for a goal",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "3"
+      },
+      "target": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "dashboardLoadError": "Unable to load dashboard telemetry.",
+  "@dashboardLoadError": {
+    "description": "Error message shown when dashboard fails to load"
+  },
+  "retryButton": "RETRY",
+  "@retryButton": {
+    "description": "Retry button label"
+  }
+}
