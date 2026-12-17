@@ -1,0 +1,162 @@
+{
+  "project_info": {
+    "project_number": "28722317501",
+    "project_id": "measuremeal",
+    "storage_bucket": "measuremeal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28722317501:android:8afc4904f01535fc90cfd4",
+        "android_client_info": {
+          "package_name": "com.openoar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbpK2iTPv0I27LZcyKbdo4X8ljysJwF1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "28722317501-kht6f6rpt7v43gu06mrnl2me2jl3gr8c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sproutmeal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28722317501:android:a21181f2c8a1eb0990cfd4",
+        "android_client_info": {
+          "package_name": "com.openoar.open_oar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbpK2iTPv0I27LZcyKbdo4X8ljysJwF1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "28722317501-kht6f6rpt7v43gu06mrnl2me2jl3gr8c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sproutmeal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28722317501:android:4e234701c00a9ba590cfd4",
+        "android_client_info": {
+          "package_name": "com.sproutmeal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28722317501-3cf69nhdpgtmh7gqueglus9qkvhkbhob.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sproutmeal",
+            "certificate_hash": "8acacd28f2d578496b02e30325224c76f9ab304d"
+          }
+        },
+        {
+          "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbpK2iTPv0I27LZcyKbdo4X8ljysJwF1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "28722317501-kht6f6rpt7v43gu06mrnl2me2jl3gr8c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sproutmeal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28722317501:android:400ccb99a880723f90cfd4",
+        "android_client_info": {
+          "package_name": "com.sproutmeal.local"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbpK2iTPv0I27LZcyKbdo4X8ljysJwF1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28722317501-78il62s18t4o5vuhj724psrv2g8sa4ld.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "28722317501-kht6f6rpt7v43gu06mrnl2me2jl3gr8c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sproutmeal"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
