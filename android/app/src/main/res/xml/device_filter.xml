@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WaterRower S4 / S5 Performance Monitor (Microchip CDC-ACM: 0x04D8 / 0x000A) -->
+    <usb-device vendor-id="1240" product-id="10" />
+    <!-- Generic CDC-ACM (class 2) & common USB-Serial bridges (FTDI, CP210x, CH340) -->
+    <usb-device class="2" />
+    <usb-device vendor-id="1027" />
+    <usb-device vendor-id="4292" />
+    <usb-device vendor-id="6790" />
+</resources>
