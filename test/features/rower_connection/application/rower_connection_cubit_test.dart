@@ -138,5 +138,84 @@ void main() {
 
       expect(cubit.telemetryNotifier.value.distanceMeters, 500);
     });
+
+    test('enterFreeRow auto-connects to WaterRower S4 and resets session',
+        () async {
+      const otherDevice = RowerDeviceInfo(
+        id: '2',
+        name: 'Generic USB Serial',
+        vendorId: 0x1A86,
+        productId: 0x7523,
+      );
+      when(() => usbRepo.scanDevices())
+          .thenAnswer((_) async => const [otherDevice, usbDevice]);
+      when(() => usbRepo.connect(any())).thenAnswer((_) async {
+        usbStatusCtrl.add(RowerConnectionStatus.connected);
+      });
+      when(() => usbRepo.resetSession()).thenAnswer((_) async {});
+
+      final cubit = RowerConnectionCubit(
+        usbRepository: usbRepo,
+        mockRepository: mockRepo,
+      );
+      addTearDown(cubit.close);
+
+      cubit.telemetryNotifier.value =
+          RowerTelemetry.empty.copyWith(distanceMeters: 350);
+
+      await cubit.enterFreeRow();
+
+      verify(() => usbRepo.connect(usbDevice)).called(1);
+      verify(() => usbRepo.resetSession()).called(1);
+      expect(cubit.state.isConnected, isTrue);
+      expect(cubit.state.activeDevice, usbDevice);
+      expect(cubit.telemetryNotifier.value, RowerTelemetry.empty);
+    });
+
+    test(
+        'autoConnect stays disconnected without error banner when no USB devices found',
+        () async {
+      when(() => usbRepo.scanDevices()).thenAnswer((_) async {
+        when(() => usbRepo.lastFailureCode)
+            .thenReturn(RowerConnectionFailureCode.noDevicesFound);
+        usbStatusCtrl.add(RowerConnectionStatus.disconnected);
+        return const [];
+      });
+
+      final cubit = RowerConnectionCubit(
+        usbRepository: usbRepo,
+        mockRepository: mockRepo,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.autoConnect();
+
+      verifyNever(() => usbRepo.connect(any()));
+      expect(cubit.state.status, RowerConnectionStatus.disconnected);
+      expect(cubit.state.failureCode, RowerConnectionFailureCode.none);
+    });
+
+    test('enterFreeRow resets without reconnecting when already connected',
+        () async {
+      when(() => mockRepo.connect(any())).thenAnswer((_) async {
+        mockStatusCtrl.add(RowerConnectionStatus.connected);
+      });
+
+      final cubit = RowerConnectionCubit(
+        usbRepository: usbRepo,
+        mockRepository: mockRepo,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.connectMock();
+      cubit.telemetryNotifier.value =
+          RowerTelemetry.empty.copyWith(distanceMeters: 1200);
+
+      await cubit.enterFreeRow();
+
+      verifyNever(() => usbRepo.scanDevices());
+      verify(() => mockRepo.resetSession()).called(1);
+      expect(cubit.telemetryNotifier.value, RowerTelemetry.empty);
+    });
   });
 }

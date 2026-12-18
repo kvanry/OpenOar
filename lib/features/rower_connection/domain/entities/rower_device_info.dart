@@ -22,6 +22,9 @@ class RowerDeviceInfo extends Equatable {
   final int? productId;
   final bool isMock;
 
+  /// Whether this device matches the WaterRower S4/S5 USB-CDC VID/PID.
+  bool get isWaterRowerS4 => vendorId == 0x04D8 && productId == 0x000A;
+
   @override
   List<Object?> get props => [id, name, vendorId, productId, isMock];
 }

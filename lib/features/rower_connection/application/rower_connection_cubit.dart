@@ -38,6 +38,7 @@ class RowerConnectionCubit extends Cubit<RowerConnectionState> {
   StreamSubscription<RowerConnectionStatus>? _statusSub;
   StreamSubscription<RowerTelemetry>? _telemetrySub;
   StreamSubscription<RowerLogEntry>? _logSub;
+  bool _suppressScanFailure = false;
 
   /// Scans for physical USB Serial devices (always includes the mock option).
   Future<void> scanUsbDevices() async {
@@ -81,6 +82,73 @@ class RowerConnectionCubit extends Cubit<RowerConnectionState> {
   /// Convenience helper to connect directly to the mock WaterRower S4 simulator.
   Future<void> connectMock() => connect(RowerDeviceInfo.mockSimulator);
 
+  /// Scans for a physical USB rower and connects automatically if found.
+  ///
+  /// Does nothing if already connected or actively connecting/scanning.
+  /// Unlike [scanUsbDevices], a missing device or unsupported platform does not
+  /// surface an error banner.
+  Future<void> autoConnect() async {
+    if (state.isConnected ||
+        state.status == RowerConnectionStatus.connecting ||
+        state.status == RowerConnectionStatus.scanning) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: RowerConnectionStatus.scanning,
+        failureCode: RowerConnectionFailureCode.none,
+      ),
+    );
+
+    final List<RowerDeviceInfo> usbDevices;
+    _suppressScanFailure = true;
+    try {
+      usbDevices = await _usbRepository.scanDevices();
+      await Future<void>.microtask(() {});
+    } finally {
+      _suppressScanFailure = false;
+    }
+    if (isClosed) return;
+
+    if (usbDevices.isEmpty) {
+      emit(
+        state.copyWith(
+          status: RowerConnectionStatus.disconnected,
+          devices: const [],
+          failureCode: RowerConnectionFailureCode.none,
+        ),
+      );
+      return;
+    }
+
+    final preferred = _selectPreferredDevice(usbDevices);
+    emit(
+      state.copyWith(
+        devices: usbDevices,
+        failureCode: RowerConnectionFailureCode.none,
+      ),
+    );
+    await connect(preferred);
+  }
+
+  /// Auto-connects to an available USB rower (if not already connected) and
+  /// resets the workout session for a fresh Free Row.
+  Future<void> enterFreeRow() async {
+    await autoConnect();
+    if (isClosed) return;
+    await resetSession();
+  }
+
+  RowerDeviceInfo _selectPreferredDevice(List<RowerDeviceInfo> devices) {
+    for (final device in devices) {
+      if (device.isWaterRowerS4) {
+        return device;
+      }
+    }
+    return devices.first;
+  }
+
   /// Disconnects from the active rower or simulator.
   Future<void> disconnect() async {
     await _activeRepository.disconnect();
@@ -112,7 +180,9 @@ class RowerConnectionCubit extends Cubit<RowerConnectionState> {
       emit(
         state.copyWith(
           status: status,
-          failureCode: repo.lastFailureCode,
+          failureCode: _suppressScanFailure
+              ? RowerConnectionFailureCode.none
+              : repo.lastFailureCode,
           clearActiveDevice: status == RowerConnectionStatus.disconnected,
         ),
       );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_oar/core/l10n/l10n_x.dart';
@@ -24,6 +26,12 @@ class FreeRowPage extends StatefulWidget {
 
 class _FreeRowPageState extends State<FreeRowPage> {
   bool _serialMonitorExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(context.read<RowerConnectionCubit>().enterFreeRow());
+  }
 
   @override
   Widget build(BuildContext context) {
