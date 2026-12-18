@@ -60,6 +60,7 @@ void main() {
     test('derives speed from watts when S4 speed register is implausible', () {
       parser.feedBytes(
         _bytes(
+          'IDS1A918\r\n' // 24 SPM
           'IDD149FFFF\r\n' // implausible 655.35 m/s
           'IDD08800B4\r\n', // 180 W -> (180 / 2.8)^(1/3) ~= 4.006 m/s
         ),
@@ -67,6 +68,40 @@ void main() {
 
       final t = parser.buildSnapshot();
       expect(t.speedMetersPerSec, closeTo(4.006, 0.01));
+    });
+
+    test('zeros speed, watts, and split when stroke rate drops to 0 SPM', () {
+      parser.feedBytes(
+        _bytes(
+          'SS\r\n'
+          'IDS1A91A\r\n' // 26 SPM
+          'IDD1490119\r\n' // 281 cm/s -> 2.81 m/s
+          'IDD088003E\r\n', // 62 W
+        ),
+      );
+
+      var t = parser.buildSnapshot();
+      expect(t.strokeRateSpm, 26);
+      expect(t.speedMetersPerSec, closeTo(2.81, 0.001));
+      expect(t.split500mSeconds, isNotNull);
+
+      // Stop rowing: S4 finishes stroke, SPM drops to 0, but S4 still reports
+      // stale speed/watts registers on subsequent polls.
+      parser.feedBytes(
+        _bytes(
+          'SE\r\n'
+          'IDS1A900\r\n' // 0 SPM
+          'IDD1490119\r\n' // stale 2.81 m/s
+          'IDD088003E\r\n', // stale 62 W
+        ),
+      );
+
+      t = parser.buildSnapshot();
+      expect(t.strokeRateSpm, 0);
+      expect(t.speedMetersPerSec, 0.0);
+      expect(t.watts, 0);
+      expect(t.split500mSeconds, isNull);
+      expect(t.strokePhase, StrokePhase.idle);
     });
 
     test('handles split frames across multiple USB chunks', () {

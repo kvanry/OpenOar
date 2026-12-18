@@ -48,9 +48,12 @@ class RowerTelemetry extends Equatable {
   final int rawFrameCount;
   final DateTime timestamp;
 
-  /// Instantaneous 500m split time in seconds, or `null` when stationary.
+  /// Instantaneous 500m split time in seconds, or `null` when stationary
+  /// or when stroke rate is 0 SPM.
   double? get split500mSeconds =>
-      speedMetersPerSec > 0.05 ? 500.0 / speedMetersPerSec : null;
+      strokeRateSpm > 0 && speedMetersPerSec > 0.05
+          ? 500.0 / speedMetersPerSec
+          : null;
 
   RowerTelemetry copyWith({
     int? distanceMeters,

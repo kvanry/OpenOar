@@ -131,11 +131,19 @@ class WaterRowerS4Parser {
     final elapsed = _sessionStartedAt != null
         ? now.difference(_sessionStartedAt!)
         : Duration.zero;
+    // When the S4 reports 0 SPM (and not actively in a drive stroke),
+    // treat the rower as idle so stale S4 speed/watts registers don't linger
+    // after stopping.
+    final isIdle = _strokeRateSpm == 0 && _strokePhase != StrokePhase.drive;
+
     // Use S4 reported speed when in plausible rowing range (0..10 m/s),
     // otherwise derive from verified watts via P = 2.8 * v^3.
-    final effectiveSpeed = (_speedMetersPerSec > 0.1 && _speedMetersPerSec <= 10.0)
-        ? _speedMetersPerSec
-        : (_watts > 0 ? math.pow(_watts / 2.8, 1 / 3).toDouble() : 0.0);
+    final effectiveSpeed = isIdle
+        ? 0.0
+        : ((_speedMetersPerSec > 0.1 && _speedMetersPerSec <= 10.0)
+            ? _speedMetersPerSec
+            : (_watts > 0 ? math.pow(_watts / 2.8, 1 / 3).toDouble() : 0.0));
+    final effectiveWatts = isIdle ? 0 : _watts;
 
     return RowerTelemetry(
       distanceMeters: _distanceMeters,
@@ -143,7 +151,7 @@ class WaterRowerS4Parser {
       strokeRateSpm: _strokeRateSpm,
       totalStrokes: _totalStrokes,
       speedMetersPerSec: effectiveSpeed,
-      watts: _watts,
+      watts: effectiveWatts,
       calories: _calories,
       strokePhase: _strokePhase,
       heartRateBpm: _heartRateBpm,
@@ -216,6 +224,9 @@ class WaterRowerS4Parser {
     switch (addr) {
       case 0x1A9: // Stroke rate (SPM)
         _strokeRateSpm = val;
+        if (val == 0) {
+          _strokePhase = StrokePhase.idle;
+        }
         return true;
       case 0x1A0: // Heart rate (BPM)
         _heartRateBpm = val > 0 ? val : null;

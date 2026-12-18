@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_oar/app/di/service_locator.dart';
 import 'package:open_oar/core/l10n/l10n_x.dart';
@@ -12,7 +13,7 @@ import 'package:open_oar/features/dashboard/presentation/pages/dashboard_page.da
 import 'package:open_oar/features/rower_connection/application/rower_connection_cubit.dart';
 
 /// Root widget for Open Oar.
-class OpenOarApp extends StatelessWidget {
+class OpenOarApp extends StatefulWidget {
   const OpenOarApp({
     super.key,
     required this.serviceLocator,
@@ -21,14 +22,38 @@ class OpenOarApp extends StatelessWidget {
   final ServiceLocator serviceLocator;
 
   @override
+  State<OpenOarApp> createState() => _OpenOarAppState();
+}
+
+class _OpenOarAppState extends State<OpenOarApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthCubit>(
-          create: (_) => serviceLocator.createAuthCubit()..initialize(),
+          create: (_) => widget.serviceLocator.createAuthCubit()..initialize(),
         ),
         BlocProvider<RowerConnectionCubit>(
-          create: (_) => serviceLocator.createRowerConnectionCubit(),
+          create: (_) => widget.serviceLocator.createRowerConnectionCubit(),
         ),
       ],
       child: MaterialApp(
@@ -37,7 +62,7 @@ class OpenOarApp extends StatelessWidget {
         theme: AppTheme.dark,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: _AuthGate(serviceLocator: serviceLocator),
+        home: _AuthGate(serviceLocator: widget.serviceLocator),
       ),
     );
   }
