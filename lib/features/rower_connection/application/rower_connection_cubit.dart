@@ -164,7 +164,11 @@ class RowerConnectionCubit extends Cubit<RowerConnectionState> {
   /// Resets the current workout session on the monitor and telemetry stream.
   Future<void> resetSession() async {
     await _activeRepository.resetSession();
+    if (isClosed) return;
     telemetryNotifier.value = RowerTelemetry.empty;
+    if (state.failureCode != RowerConnectionFailureCode.none) {
+      emit(state.copyWith(failureCode: RowerConnectionFailureCode.none));
+    }
   }
 
   void clearLogs() {

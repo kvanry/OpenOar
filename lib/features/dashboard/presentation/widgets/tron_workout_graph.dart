@@ -471,17 +471,141 @@ class _TronWorkoutGraphPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
   final Paint _nodePaint = Paint()..style = PaintingStyle.fill;
-  final Paint _tipGlowPaint = Paint()
-    ..style = PaintingStyle.fill
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+  final Paint _tipGlowPaint = Paint()..style = PaintingStyle.fill;
   final Paint _tipCorePaint = Paint()
     ..style = PaintingStyle.fill
     ..color = Colors.white;
 
-  final Path _linePath = Path();
-  final Path _areaPath = Path();
+  final Path _distanceLinePath = Path();
+  final Path _caloriesLinePath = Path();
+  final Path _durationLinePath = Path();
+  final Path _caloriesAreaPath = Path();
+  final Path _distanceAreaPath = Path();
+
+  Size? _cachedSize;
+  List<DailyWorkoutSummary>? _cachedSummaries;
+  TronWorkoutGraphTheme? _cachedTheme;
+  List<Offset> _distancePoints = const [];
+  List<Offset> _caloriesPoints = const [];
+  List<Offset> _durationPoints = const [];
+  ui.Shader? _caloriesAreaShader;
+  ui.Shader? _distanceAreaShader;
 
   static const int _horizontalGridLines = 4;
+
+  void _ensureGeometryAndShaders(
+    Size size,
+    double horizontalPad,
+    double topPad,
+    double chartWidth,
+    double chartHeight,
+    double chartBottom,
+  ) {
+    if (_cachedSize == size &&
+        identical(_cachedSummaries, summaries) &&
+        _cachedTheme == graphTheme &&
+        _caloriesAreaShader != null) {
+      return;
+    }
+    _cachedSize = size;
+    _cachedSummaries = summaries;
+    _cachedTheme = graphTheme;
+
+    final count = summaries.length;
+    final stepX = count > 1 ? chartWidth / (count - 1) : 0.0;
+
+    final maxDistance = math.max(
+      1.0,
+      summaries.fold<int>(0, (m, s) => math.max(m, s.distanceMeters)) * 1.15,
+    );
+    final maxCalories = math.max(
+      1.0,
+      summaries.fold<int>(0, (m, s) => math.max(m, s.calories)) * 1.15,
+    );
+    final maxDuration = math.max(
+      1.0,
+      summaries.fold<int>(0, (m, s) => math.max(m, s.durationMinutes)) * 1.15,
+    );
+
+    _distancePoints = _buildPoints(
+      count: count,
+      stepX: stepX,
+      horizontalPad: horizontalPad,
+      chartWidth: chartWidth,
+      chartBottom: chartBottom,
+      chartHeight: chartHeight,
+      valueAt: (i) => summaries[i].distanceMeters / maxDistance,
+    );
+    _caloriesPoints = _buildPoints(
+      count: count,
+      stepX: stepX,
+      horizontalPad: horizontalPad,
+      chartWidth: chartWidth,
+      chartBottom: chartBottom,
+      chartHeight: chartHeight,
+      valueAt: (i) => summaries[i].calories / maxCalories,
+    );
+    _durationPoints = _buildPoints(
+      count: count,
+      stepX: stepX,
+      horizontalPad: horizontalPad,
+      chartWidth: chartWidth,
+      chartBottom: chartBottom,
+      chartHeight: chartHeight,
+      valueAt: (i) => summaries[i].durationMinutes / maxDuration,
+    );
+
+    _buildSmoothPath(_durationPoints, _durationLinePath);
+    _buildSmoothPath(_caloriesPoints, _caloriesLinePath);
+    _buildSmoothPath(_distancePoints, _distanceLinePath);
+
+    _buildAreaPath(_caloriesPoints, _caloriesLinePath, _caloriesAreaPath, chartBottom);
+    _buildAreaPath(_distancePoints, _distanceLinePath, _distanceAreaPath, chartBottom);
+
+    _caloriesAreaShader = ui.Gradient.linear(
+      Offset(0, topPad),
+      Offset(0, chartBottom),
+      [
+        graphTheme.caloriesLineColor.withValues(alpha: 0.24),
+        graphTheme.caloriesLineColor.withValues(alpha: 0.0),
+      ],
+    );
+    _distanceAreaShader = ui.Gradient.linear(
+      Offset(0, topPad),
+      Offset(0, chartBottom),
+      [
+        graphTheme.distanceLineColor.withValues(alpha: 0.24),
+        graphTheme.distanceLineColor.withValues(alpha: 0.0),
+      ],
+    );
+  }
+
+  void _buildSmoothPath(List<Offset> points, Path out) {
+    out.reset();
+    if (points.isEmpty) return;
+    out.moveTo(points.first.dx, points.first.dy);
+    for (int i = 0; i < points.length - 1; i++) {
+      final current = points[i];
+      final next = points[i + 1];
+      final midX = (current.dx + next.dx) / 2;
+      out.cubicTo(midX, current.dy, midX, next.dy, next.dx, next.dy);
+    }
+  }
+
+  void _buildAreaPath(
+    List<Offset> points,
+    Path linePath,
+    Path out,
+    double chartBottom,
+  ) {
+    out.reset();
+    if (points.isEmpty) return;
+    out
+      ..addPath(linePath, Offset.zero)
+      ..lineTo(points.last.dx, chartBottom)
+      ..lineTo(points.first.dx, chartBottom)
+      ..close();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -522,45 +646,13 @@ class _TronWorkoutGraphPainter extends CustomPainter {
       );
     }
 
-    final maxDistance = math.max(
-      1.0,
-      summaries.fold<int>(0, (m, s) => math.max(m, s.distanceMeters)) * 1.15,
-    );
-    final maxCalories = math.max(
-      1.0,
-      summaries.fold<int>(0, (m, s) => math.max(m, s.calories)) * 1.15,
-    );
-    final maxDuration = math.max(
-      1.0,
-      summaries.fold<int>(0, (m, s) => math.max(m, s.durationMinutes)) * 1.15,
-    );
-
-    final distancePoints = _buildPoints(
-      count: count,
-      stepX: stepX,
-      horizontalPad: horizontalPad,
-      chartWidth: chartWidth,
-      chartBottom: chartBottom,
-      chartHeight: chartHeight,
-      valueAt: (i) => summaries[i].distanceMeters / maxDistance,
-    );
-    final caloriesPoints = _buildPoints(
-      count: count,
-      stepX: stepX,
-      horizontalPad: horizontalPad,
-      chartWidth: chartWidth,
-      chartBottom: chartBottom,
-      chartHeight: chartHeight,
-      valueAt: (i) => summaries[i].calories / maxCalories,
-    );
-    final durationPoints = _buildPoints(
-      count: count,
-      stepX: stepX,
-      horizontalPad: horizontalPad,
-      chartWidth: chartWidth,
-      chartBottom: chartBottom,
-      chartHeight: chartHeight,
-      valueAt: (i) => summaries[i].durationMinutes / maxDuration,
+    _ensureGeometryAndShaders(
+      size,
+      horizontalPad,
+      topPad,
+      chartWidth,
+      chartHeight,
+      chartBottom,
     );
 
     // 2. Lightsaber left-to-right clip reveal.
@@ -572,29 +664,27 @@ class _TronWorkoutGraphPainter extends CustomPainter {
 
     _drawSeries(
       canvas: canvas,
-      points: durationPoints,
+      points: _durationPoints,
+      linePath: _durationLinePath,
       color: graphTheme.durationLineColor,
-      chartBottom: chartBottom,
-      topPad: topPad,
-      fillArea: false,
       strokeWidth: graphTheme.strokeWidth * 0.85,
     );
     _drawSeries(
       canvas: canvas,
-      points: caloriesPoints,
+      points: _caloriesPoints,
+      linePath: _caloriesLinePath,
+      areaPath: _caloriesAreaPath,
+      areaShader: _caloriesAreaShader,
       color: graphTheme.caloriesLineColor,
-      chartBottom: chartBottom,
-      topPad: topPad,
-      fillArea: true,
       strokeWidth: graphTheme.strokeWidth,
     );
     _drawSeries(
       canvas: canvas,
-      points: distancePoints,
+      points: _distancePoints,
+      linePath: _distanceLinePath,
+      areaPath: _distanceAreaPath,
+      areaShader: _distanceAreaShader,
       color: graphTheme.distanceLineColor,
-      chartBottom: chartBottom,
-      topPad: topPad,
-      fillArea: true,
       strokeWidth: graphTheme.strokeWidth + 0.4,
     );
 
@@ -606,7 +696,7 @@ class _TronWorkoutGraphPainter extends CustomPainter {
         selectedIndex! < count &&
         highlightOpacity > 0.0) {
       final idx = selectedIndex!;
-      final x = distancePoints[idx].dx;
+      final x = _distancePoints[idx].dx;
       _crosshairPaint.color =
           graphTheme.distanceLineColor.withValues(alpha: 0.65 * highlightOpacity);
       canvas.drawLine(
@@ -617,17 +707,17 @@ class _TronWorkoutGraphPainter extends CustomPainter {
 
       _drawSelectedNode(
         canvas,
-        durationPoints[idx],
+        _durationPoints[idx],
         graphTheme.durationLineColor,
       );
       _drawSelectedNode(
         canvas,
-        caloriesPoints[idx],
+        _caloriesPoints[idx],
         graphTheme.caloriesLineColor,
       );
       _drawSelectedNode(
         canvas,
-        distancePoints[idx],
+        _distancePoints[idx],
         graphTheme.distanceLineColor,
       );
     }
@@ -636,19 +726,19 @@ class _TronWorkoutGraphPainter extends CustomPainter {
     if (progress > 0.01 && progress < 0.999) {
       _drawLightsaberTip(
         canvas,
-        distancePoints,
+        _distancePoints,
         progress,
         graphTheme.distanceLineColor,
       );
       _drawLightsaberTip(
         canvas,
-        caloriesPoints,
+        _caloriesPoints,
         progress,
         graphTheme.caloriesLineColor,
       );
       _drawLightsaberTip(
         canvas,
-        durationPoints,
+        _durationPoints,
         progress,
         graphTheme.durationLineColor,
       );
@@ -656,7 +746,9 @@ class _TronWorkoutGraphPainter extends CustomPainter {
   }
 
   void _drawSelectedNode(Canvas canvas, Offset point, Color color) {
-    _tipGlowPaint.color = color.withValues(alpha: 0.7 * highlightOpacity);
+    _tipGlowPaint.color = color.withValues(alpha: 0.25 * highlightOpacity);
+    canvas.drawCircle(point, 11.5, _tipGlowPaint);
+    _tipGlowPaint.color = color.withValues(alpha: 0.45 * highlightOpacity);
     canvas.drawCircle(point, 7.5, _tipGlowPaint);
     _nodePaint.color = color.withValues(alpha: highlightOpacity);
     canvas.drawCircle(point, 4.6, _nodePaint);
@@ -686,55 +778,33 @@ class _TronWorkoutGraphPainter extends CustomPainter {
   void _drawSeries({
     required Canvas canvas,
     required List<Offset> points,
+    required Path linePath,
+    Path? areaPath,
+    ui.Shader? areaShader,
     required Color color,
-    required double chartBottom,
-    required double topPad,
-    required bool fillArea,
     required double strokeWidth,
   }) {
     if (points.isEmpty) return;
 
-    _linePath.reset();
-    _linePath.moveTo(points.first.dx, points.first.dy);
-    for (int i = 0; i < points.length - 1; i++) {
-      final current = points[i];
-      final next = points[i + 1];
-      final midX = (current.dx + next.dx) / 2;
-      _linePath.cubicTo(midX, current.dy, midX, next.dy, next.dx, next.dy);
-    }
-
-    if (fillArea) {
-      _areaPath
-        ..reset()
-        ..addPath(_linePath, Offset.zero)
-        ..lineTo(points.last.dx, chartBottom)
-        ..lineTo(points.first.dx, chartBottom)
-        ..close();
-
-      _areaPaint.shader = ui.Gradient.linear(
-        Offset(0, topPad),
-        Offset(0, chartBottom),
-        [
-          color.withValues(alpha: 0.24),
-          color.withValues(alpha: 0.0),
-        ],
-      );
-      canvas.drawPath(_areaPath, _areaPaint);
+    if (areaPath != null && areaShader != null) {
+      _areaPaint.shader = areaShader;
+      canvas.drawPath(areaPath, _areaPaint);
     }
 
     _glowPaint
-      ..color = color.withValues(alpha: 0.45)
-      ..strokeWidth = strokeWidth * 2.6
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        graphTheme.glowBlurRadius,
-      );
-    canvas.drawPath(_linePath, _glowPaint);
+      ..color = color.withValues(alpha: 0.14)
+      ..strokeWidth = strokeWidth * 4.2;
+    canvas.drawPath(linePath, _glowPaint);
+
+    _glowPaint
+      ..color = color.withValues(alpha: 0.30)
+      ..strokeWidth = strokeWidth * 2.4;
+    canvas.drawPath(linePath, _glowPaint);
 
     _corePaint
       ..color = color
       ..strokeWidth = strokeWidth;
-    canvas.drawPath(_linePath, _corePaint);
+    canvas.drawPath(linePath, _corePaint);
 
     for (final point in points) {
       _nodePaint.color = color;
@@ -758,8 +828,10 @@ class _TronWorkoutGraphPainter extends CustomPainter {
     final p1 = points[index + 1];
     final tip = Offset.lerp(p0, p1, localT)!;
 
-    _tipGlowPaint.color = color.withValues(alpha: 0.9);
-    canvas.drawCircle(tip, 8.5, _tipGlowPaint);
+    _tipGlowPaint.color = color.withValues(alpha: 0.25);
+    canvas.drawCircle(tip, 13.0, _tipGlowPaint);
+    _tipGlowPaint.color = color.withValues(alpha: 0.55);
+    canvas.drawCircle(tip, 7.5, _tipGlowPaint);
     canvas.drawCircle(tip, 2.8, _tipCorePaint);
   }
 

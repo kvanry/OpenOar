@@ -115,6 +115,8 @@ void _isolateEntryPoint(SendPort mainPort) {
       return;
     }
     if (message == _IsolateControl.reset) {
+      lastEmitMs = 0;
+      lastPhase = null;
       parser.resetMetrics();
       mainPort.send(ParserTelemetryEvent(parser.buildSnapshot()));
       return;

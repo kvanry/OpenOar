@@ -53,6 +53,12 @@ class _FlowingTronRiverState extends State<FlowingTronRiver>
       children: [
         RepaintBoundary(
           child: CustomPaint(
+            painter: _TronRiverStaticPainter(riverTheme: riverTheme),
+            isComplex: true,
+          ),
+        ),
+        RepaintBoundary(
+          child: CustomPaint(
             painter: _TronRiverPainter(
               animation: _controller,
               speedMultiplier: widget.speedMultiplier,
@@ -62,52 +68,30 @@ class _FlowingTronRiverState extends State<FlowingTronRiver>
             willChange: true,
           ),
         ),
-        if (widget.child != null) widget.child!,
+        if (widget.child != null)
+          RepaintBoundary(
+            child: widget.child!,
+          ),
       ],
     );
   }
 }
 
-class _TronRiverPainter extends CustomPainter {
-  _TronRiverPainter({
-    required Animation<double> animation,
-    required this.speedMultiplier,
-    required this.riverTheme,
-  }) : super(repaint: animation) {
-    _animation = animation;
-  }
+class _TronRiverStaticPainter extends CustomPainter {
+  _TronRiverStaticPainter({required this.riverTheme});
 
-  late final Animation<double> _animation;
-  final double speedMultiplier;
   final TronRiverTheme riverTheme;
 
-  // Pre-allocated paints & paths (never allocated inside paint()).
   final Paint _bgPaint = Paint();
-  final Paint _horizonGlowPaint = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28);
-  final Paint _gridLinePaint = Paint()
+  final Paint _horizonGlowPaint = Paint();
+  final Paint _horizonLinePaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.1;
-  final Paint _currentGlowPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-  final Paint _currentCorePaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-  final Paint _ripplePaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.5;
+    ..strokeWidth = 1.4;
 
-  final Path _currentPath = Path();
   Size? _cachedSize;
   TronRiverTheme? _cachedTheme;
   ui.Shader? _cachedBgShader;
   ui.Shader? _cachedHorizonShader;
-
-  static const int _horizontalLines = 14;
-  static const int _verticalLines = 12;
-  static const int _currentStreams = 5;
 
   void _ensureShaders(Size size, double horizonY) {
     if (_cachedSize == size &&
@@ -146,33 +130,75 @@ class _TronRiverPainter extends CustomPainter {
     final width = size.width;
     final height = size.height;
     final horizonY = height * 0.34;
-    final vanishX = width * 0.5;
-    final t = (_animation.value * speedMultiplier) % 1.0;
 
     _ensureShaders(size, horizonY);
 
-    // 1. Deep void background
     _bgPaint.shader = _cachedBgShader;
     canvas.drawRect(Offset.zero & size, _bgPaint);
 
-    // 2. Horizon bioluminescent glow
     _horizonGlowPaint.shader = _cachedHorizonShader;
     canvas.drawRect(
       Rect.fromLTRB(0, horizonY - 110, width, horizonY + 110),
       _horizonGlowPaint,
     );
 
-    // 3. Horizon crisp line
-    _gridLinePaint
-      ..color = riverTheme.primaryGlowColor.withValues(alpha: 0.45)
-      ..strokeWidth = 1.4;
+    _horizonLinePaint.color =
+        riverTheme.primaryGlowColor.withValues(alpha: 0.45);
     canvas.drawLine(
       Offset(0, horizonY),
       Offset(width, horizonY),
-      _gridLinePaint,
+      _horizonLinePaint,
     );
+  }
 
-    // 4. Perspective longitudinal river bank & lane lines
+  @override
+  bool shouldRepaint(covariant _TronRiverStaticPainter oldDelegate) {
+    return oldDelegate.riverTheme != riverTheme;
+  }
+}
+
+class _TronRiverPainter extends CustomPainter {
+  _TronRiverPainter({
+    required Animation<double> animation,
+    required this.speedMultiplier,
+    required this.riverTheme,
+  }) : super(repaint: animation) {
+    _animation = animation;
+  }
+
+  late final Animation<double> _animation;
+  final double speedMultiplier;
+  final TronRiverTheme riverTheme;
+
+  // Pre-allocated paints & paths (never allocated inside paint()).
+  final Paint _gridLinePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.1;
+  final Paint _currentGlowPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+  final Paint _currentCorePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+  final Paint _ripplePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
+
+  final Path _currentPath = Path();
+
+  static const int _horizontalLines = 14;
+  static const int _verticalLines = 12;
+  static const int _currentStreams = 5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = size.width;
+    final height = size.height;
+    final horizonY = height * 0.34;
+    final vanishX = width * 0.5;
+    final t = (_animation.value * speedMultiplier) % 1.0;
+
+    // 1. Perspective longitudinal river bank & lane lines
     for (int i = -_verticalLines ~/ 2; i <= _verticalLines ~/ 2; i++) {
       final norm = i / (_verticalLines / 2);
       // Slight river curve offset driven by time
@@ -218,7 +244,7 @@ class _TronRiverPainter extends CustomPainter {
       final phase = t * math.pi * 2 + s * 1.3;
 
       _currentPath.reset();
-      const segments = 24;
+      const segments = 16;
       for (int step = 0; step <= segments; step++) {
         final p = step / segments;
         final curvedY = horizonY + math.pow(p, 1.75) * riverDepth;
@@ -240,8 +266,8 @@ class _TronRiverPainter extends CustomPainter {
       final pulse = 0.55 + 0.45 * math.sin(phase);
 
       _currentGlowPaint
-        ..color = baseColor.withValues(alpha: 0.22 * pulse)
-        ..strokeWidth = isPrimary ? 5.0 : 3.2;
+        ..color = baseColor.withValues(alpha: 0.20 * pulse)
+        ..strokeWidth = isPrimary ? 6.5 : 4.2;
       canvas.drawPath(_currentPath, _currentGlowPaint);
 
       _currentCorePaint

@@ -1,67 +1,50 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Standard ADB discovery, diagnostics, and APK prep script for Open Oar.
+# Standard ADB discovery and tablet diagnostics script for Open Oar.
 # Note: This script inspects device-policy/admin state but does NOT bypass or
 # strip Android Device Owner / MDM controls.
 
-FLUTTER_BIN="${FLUTTER_BIN:-/opt/homebrew/bin/fvm}"
-FLUTTER_CMD=("$FLUTTER_BIN" flutter)
-APK_PATH="build/app/outputs/flutter-apk/app-debug.apk"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/adb_device.sh
+source "$SCRIPT_DIR/lib/adb_device.sh"
 
-if ! command -v adb >/dev/null 2>&1; then
-  echo "Error: 'adb' not found in PATH. Install Android Platform Tools first." >&2
-  exit 1
-fi
+usage() {
+  cat <<EOF
+Usage: $(basename "$0") [-s <serial>]
 
-echo "==> Checking ADB devices..."
-adb start-server >/dev/null
+Discover and inspect an Ergatta/Android tablet over ADB (hardware info, USB OTG support,
+installed Ergatta packages, and device policy state).
 
-mapfile_lines=()
-while IFS= read -r line; do
-  mapfile_lines+=("$line")
-done < <(adb devices -l | awk 'NR>1 && $2=="device" {print $0}')
+Options:
+  -s <serial>   Target a specific ADB device serial (or set TARGET_SERIAL).
+  -h, --help    Show this help message.
+EOF
+}
 
-if [[ ${#mapfile_lines[@]} -eq 0 ]]; then
-  echo "No authorized Android devices found via ADB." >&2
-  adb devices -l
-  exit 1
-fi
-
-TARGET_SERIAL=""
-BEST_SCORE=-1
-
-for entry in "${mapfile_lines[@]}"; do
-  serial=$(awk '{print $1}' <<<"$entry")
-  # Skip local emulators unless nothing else is connected
-  score=0
-  if [[ "$serial" != emulator-* ]]; then
-    score=$((score + 10))
-  fi
-
-  model=$(adb -s "$serial" shell getprop ro.product.model 2>/dev/null | tr -d '\r' || true)
-  manufacturer=$(adb -s "$serial" shell getprop ro.product.manufacturer 2>/dev/null | tr -d '\r' || true)
-  characteristics=$(adb -s "$serial" shell getprop ro.build.characteristics 2>/dev/null | tr -d '\r' || true)
-  ergatta_pkgs=$(adb -s "$serial" shell pm list packages 2>/dev/null | grep -i "ergatta" || true)
-
-  if [[ "$characteristics" == *"tablet"* ]]; then
-    score=$((score + 5))
-  fi
-  if [[ -n "$ergatta_pkgs" ]]; then
-    score=$((score + 50))
-  fi
-
-  echo "Found device: serial=$serial manufacturer=${manufacturer:-unknown} model=${model:-unknown} score=$score"
-  if [[ $score -gt $BEST_SCORE ]]; then
-    BEST_SCORE=$score
-    TARGET_SERIAL="$serial"
-  fi
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -s)
+      TARGET_SERIAL="${2:-}"
+      if [[ -z "$TARGET_SERIAL" ]]; then
+        echo "Error: -s requires a device serial." >&2
+        exit 1
+      fi
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
 done
 
-if [[ -z "$TARGET_SERIAL" ]]; then
-  echo "Could not select a target ADB device." >&2
-  exit 1
-fi
+select_target_device
 
 echo ""
 echo "==> Selected target tablet: $TARGET_SERIAL"
@@ -84,18 +67,6 @@ adb -s "$TARGET_SERIAL" shell pm list packages | grep -i "ergatta" || echo "    
 adb -s "$TARGET_SERIAL" shell dumpsys device_policy | grep -E "Device Owner|Profile Owner|Admin:" || echo "    No active Device Owner / Admin entries reported."
 
 echo ""
-echo "==> Building Open Oar debug APK..."
-"${FLUTTER_CMD[@]}" build apk --debug
-
-if [[ ! -f "$APK_PATH" ]]; then
-  echo "Error: Expected APK not found at $APK_PATH" >&2
-  exit 1
-fi
-
-echo ""
-echo "==> Installing $APK_PATH onto $TARGET_SERIAL..."
-adb -s "$TARGET_SERIAL" install -r "$APK_PATH"
-
-echo ""
-echo "==> Done! Launch Open Oar on $TARGET_SERIAL or run:"
-echo "    adb -s $TARGET_SERIAL shell monkey -p com.openoar.open_oar -c android.intent.category.LAUNCHER 1"
+echo "==> Tablet setup check complete for $TARGET_SERIAL."
+echo "    To build and install the production APK, run:"
+echo "    ./scripts/install_open_oar.sh -s $TARGET_SERIAL"

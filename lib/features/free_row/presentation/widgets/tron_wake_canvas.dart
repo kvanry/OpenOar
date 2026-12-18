@@ -112,6 +112,45 @@ class _TronWakePainter extends CustomPainter {
   final double Function() getGridOffset;
   final double Function() getRippleProgress;
 
+  // Pre-allocated paints & cached shader so paint() performs zero allocations.
+  final Paint _horizonPaint = Paint();
+  final Paint _lanePaint = Paint()..strokeWidth = 1.0;
+  final Paint _ribPaint = Paint();
+  final Paint _ripplePaint = Paint()..style = PaintingStyle.stroke;
+
+  Size? _cachedSize;
+  bool? _cachedIsDrive;
+  Color? _cachedGridColor;
+  Color? _cachedDriveColor;
+  Color? _cachedBgColor;
+  Shader? _cachedHorizonShader;
+
+  void _ensureHorizonShader(Size size, bool isDrive) {
+    if (_cachedSize == size &&
+        _cachedIsDrive == isDrive &&
+        _cachedGridColor == gridColor &&
+        _cachedDriveColor == driveColor &&
+        _cachedBgColor == backgroundColor &&
+        _cachedHorizonShader != null) {
+      return;
+    }
+    _cachedSize = size;
+    _cachedIsDrive = isDrive;
+    _cachedGridColor = gridColor;
+    _cachedDriveColor = driveColor;
+    _cachedBgColor = backgroundColor;
+    _cachedHorizonShader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        backgroundColor,
+        (isDrive ? driveColor : gridColor).withValues(alpha: 0.14),
+        backgroundColor,
+      ],
+      stops: const [0.0, 0.35, 1.0],
+    ).createShader(Offset.zero & size);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final telemetry = telemetryListenable.value;
@@ -120,23 +159,12 @@ class _TronWakePainter extends CustomPainter {
     final centerX = size.width * 0.5;
 
     // Subtle horizon glow
-    final horizonPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          backgroundColor,
-          (isDrive ? driveColor : gridColor).withValues(alpha: 0.14),
-          backgroundColor,
-        ],
-        stops: const [0.0, 0.35, 1.0],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, horizonPaint);
+    _ensureHorizonShader(size, isDrive);
+    _horizonPaint.shader = _cachedHorizonShader;
+    canvas.drawRect(Offset.zero & size, _horizonPaint);
 
     // Perspective lane lines radiating from horizon
-    final lanePaint = Paint()
-      ..color = gridColor.withValues(alpha: 0.22)
-      ..strokeWidth = 1.0;
+    _lanePaint.color = gridColor.withValues(alpha: 0.22);
 
     const laneCount = 12;
     for (var i = -laneCount; i <= laneCount; i++) {
@@ -146,7 +174,7 @@ class _TronWakePainter extends CustomPainter {
       canvas.drawLine(
         Offset(topX, horizonY),
         Offset(bottomX, size.height),
-        lanePaint,
+        _lanePaint,
       );
     }
 
@@ -157,10 +185,10 @@ class _TronWakePainter extends CustomPainter {
       final t = (i + offset) / ribCount;
       final eased = math.pow(t, 2.2).toDouble();
       final y = horizonY + eased * (size.height - horizonY);
-      final ribPaint = Paint()
+      _ribPaint
         ..color = gridColor.withValues(alpha: 0.08 + eased * 0.24)
         ..strokeWidth = 0.8 + eased * 1.2;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), ribPaint);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), _ribPaint);
     }
 
     // Expanding stroke-catch wake pulse
@@ -169,8 +197,7 @@ class _TronWakePainter extends CustomPainter {
       final alpha = (1.0 - ripple) * 0.65;
       final radiusX = (size.width * 0.45) * ripple + 24;
       final radiusY = (size.height * 0.18) * ripple + 10;
-      final ripplePaint = Paint()
-        ..style = PaintingStyle.stroke
+      _ripplePaint
         ..strokeWidth = 2.4 * (1.0 - ripple * 0.5)
         ..color = driveColor.withValues(alpha: alpha);
 
@@ -180,11 +207,14 @@ class _TronWakePainter extends CustomPainter {
           width: radiusX * 2,
           height: radiusY * 2,
         ),
-        ripplePaint,
+        _ripplePaint,
       );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _TronWakePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TronWakePainter oldDelegate) =>
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.driveColor != driveColor ||
+      oldDelegate.backgroundColor != backgroundColor;
 }

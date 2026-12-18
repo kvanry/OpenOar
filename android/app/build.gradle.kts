@@ -28,6 +28,24 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationId = "com.openoar"
+            resValue("string", "app_name", "Open Oar Dev")
+        }
+        create("prod") {
+            dimension = "env"
+            applicationId = "com.openoar.open_oar"
+            resValue("string", "app_name", "Open Oar")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

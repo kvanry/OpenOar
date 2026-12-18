@@ -217,5 +217,33 @@ void main() {
       verify(() => mockRepo.resetSession()).called(1);
       expect(cubit.telemetryNotifier.value, RowerTelemetry.empty);
     });
+
+    test('resetSession clears telemetryNotifier and failureCode state',
+        () async {
+      when(() => usbRepo.scanDevices()).thenAnswer((_) async {
+        when(() => usbRepo.lastFailureCode)
+            .thenReturn(RowerConnectionFailureCode.noDevicesFound);
+        usbStatusCtrl.add(RowerConnectionStatus.disconnected);
+        return const [];
+      });
+      when(() => usbRepo.resetSession()).thenAnswer((_) async {});
+
+      final cubit = RowerConnectionCubit(
+        usbRepository: usbRepo,
+        mockRepository: mockRepo,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.scanUsbDevices();
+      expect(cubit.state.failureCode, RowerConnectionFailureCode.noDevicesFound);
+
+      cubit.telemetryNotifier.value =
+          RowerTelemetry.empty.copyWith(distanceMeters: 400);
+
+      await cubit.resetSession();
+
+      expect(cubit.telemetryNotifier.value, RowerTelemetry.empty);
+      expect(cubit.state.failureCode, RowerConnectionFailureCode.none);
+    });
   });
 }

@@ -35,6 +35,10 @@ class UsbRowerRepository implements RowerRepository {
   StreamSubscription<UsbEvent>? _usbEventSubscription;
   Timer? _pollTimer;
   int _pollIndex = 0;
+  bool _handshakeAcked = false;
+  bool _pendingReset = false;
+  DateTime? _connectedAt;
+  DateTime? _suppressPollUntil;
   bool _disposed = false;
 
   bool get _isAndroid => !kIsWeb && Platform.isAndroid;
@@ -191,6 +195,10 @@ class UsbRowerRepository implements RowerRepository {
       );
 
       // Initialize WaterRower S4 USB session.
+      _handshakeAcked = false;
+      _pendingReset = false;
+      _connectedAt = DateTime.now();
+      _suppressPollUntil = null;
       await _writeCommand(WaterRowerS4Protocol.cmdUsbInit, 'USB');
 
       // Start 20 Hz round-robin register polling (~2 full cycles/sec).
@@ -240,7 +248,22 @@ class UsbRowerRepository implements RowerRepository {
       _telemetryController.add(_currentTelemetry);
     }
     if (_port != null) {
-      await _writeCommand(WaterRowerS4Protocol.cmdReset, 'RESET');
+      if (_handshakeAcked) {
+        await _sendResetCommand();
+      } else {
+        // Defer RESET until the S4 acknowledges USB mode (_WR_).
+        _pendingReset = true;
+      }
+    }
+  }
+
+  Future<void> _sendResetCommand() async {
+    _suppressPollUntil = DateTime.now().add(const Duration(milliseconds: 300));
+    await _writeCommand(WaterRowerS4Protocol.cmdReset, 'RESET');
+    _parserIsolate?.resetMetrics();
+    _currentTelemetry = RowerTelemetry.empty;
+    if (!_telemetryController.isClosed) {
+      _telemetryController.add(_currentTelemetry);
     }
   }
 
@@ -256,6 +279,25 @@ class UsbRowerRepository implements RowerRepository {
 
   Future<void> _sendNextPollCommand() async {
     if (_port == null) return;
+    final now = DateTime.now();
+    if (!_handshakeAcked) {
+      final connectedAt = _connectedAt;
+      if (connectedAt != null &&
+          now.difference(connectedAt) < const Duration(milliseconds: 1000)) {
+        return;
+      }
+      // Fallback if _WR_ was not received within 1s (e.g. already in USB mode).
+      _handshakeAcked = true;
+      if (_pendingReset) {
+        _pendingReset = false;
+        await _sendResetCommand();
+        return;
+      }
+    }
+    final suppressUntil = _suppressPollUntil;
+    if (suppressUntil != null && now.isBefore(suppressUntil)) {
+      return;
+    }
     final commands = WaterRowerS4Protocol.pollCommands;
     final labels = WaterRowerS4Protocol.pollCommandLabels;
     final index = _pollIndex % commands.length;
@@ -277,10 +319,20 @@ class UsbRowerRepository implements RowerRepository {
   void _handleParserEvent(ParserIsolateEvent event) {
     switch (event) {
       case ParserHandshakeAckedEvent():
+        _handshakeAcked = true;
         _emitLog(RowerLogDirection.info, 'WaterRower S4 handshake (_WR_) ACKed.');
+        if (_pendingReset) {
+          _pendingReset = false;
+          unawaited(_sendResetCommand());
+        }
       case ParserRawFrameEvent(:final frame):
         _emitLog(RowerLogDirection.rx, frame);
       case ParserTelemetryEvent(:final telemetry):
+        final suppressUntil = _suppressPollUntil;
+        if (suppressUntil != null && DateTime.now().isBefore(suppressUntil)) {
+          // Discard stale pre-reset frames while the S4 processes RESET.
+          return;
+        }
         _currentTelemetry = telemetry;
         if (!_telemetryController.isClosed) {
           _telemetryController.add(telemetry);
@@ -298,6 +350,10 @@ class UsbRowerRepository implements RowerRepository {
   Future<void> _cleanupHardware() async {
     _pollTimer?.cancel();
     _pollTimer = null;
+    _handshakeAcked = false;
+    _pendingReset = false;
+    _connectedAt = null;
+    _suppressPollUntil = null;
 
     await _usbEventSubscription?.cancel();
     _usbEventSubscription = null;
