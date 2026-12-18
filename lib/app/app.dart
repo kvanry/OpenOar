@@ -9,6 +9,7 @@ import 'package:open_oar/features/auth/presentation/pages/profile_login_page.dar
 import 'package:open_oar/features/auth/presentation/pages/profile_setup_page.dart';
 import 'package:open_oar/features/dashboard/application/dashboard_cubit.dart';
 import 'package:open_oar/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:open_oar/features/rower_connection/application/rower_connection_cubit.dart';
 
 /// Root widget for Open Oar.
 class OpenOarApp extends StatelessWidget {
@@ -21,8 +22,15 @@ class OpenOarApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AuthCubit>(
-      create: (_) => serviceLocator.createAuthCubit()..initialize(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthCubit>(
+          create: (_) => serviceLocator.createAuthCubit()..initialize(),
+        ),
+        BlocProvider<RowerConnectionCubit>(
+          create: (_) => serviceLocator.createRowerConnectionCubit(),
+        ),
+      ],
       child: MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,

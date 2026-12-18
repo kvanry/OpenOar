@@ -239,5 +239,201 @@
   "retryButton": "RETRY",
   "@retryButton": {
     "description": "Retry button label"
+  },
+  "freeRowTitle": "FREE ROW",
+  "@freeRowTitle": {
+    "description": "Title for the Free Row telemetry screen"
+  },
+  "freeRowSubtitle": "LIVE S4 TELEMETRY & SERIAL TESTBED",
+  "@freeRowSubtitle": {
+    "description": "Subtitle on the Free Row screen"
+  },
+  "rowerStatusConnected": "CONNECTED",
+  "@rowerStatusConnected": {
+    "description": "Status label when rower is connected"
+  },
+  "rowerStatusConnecting": "CONNECTING",
+  "@rowerStatusConnecting": {
+    "description": "Status label when rower is connecting"
+  },
+  "rowerStatusScanning": "SCANNING",
+  "@rowerStatusScanning": {
+    "description": "Status label when scanning for USB devices"
+  },
+  "rowerStatusDisconnected": "DISCONNECTED",
+  "@rowerStatusDisconnected": {
+    "description": "Status label when rower is disconnected"
+  },
+  "rowerStatusPermissionDenied": "USB PERMISSION DENIED",
+  "@rowerStatusPermissionDenied": {
+    "description": "Status label when USB host permission was denied"
+  },
+  "rowerStatusError": "CONNECTION ERROR",
+  "@rowerStatusError": {
+    "description": "Status label when rower connection fails"
+  },
+  "rowerMockBadge": "SIM",
+  "@rowerMockBadge": {
+    "description": "Short badge indicating mock simulator mode"
+  },
+  "rowerConnectAction": "CONNECT ROWER",
+  "@rowerConnectAction": {
+    "description": "Button to open the rower device picker"
+  },
+  "rowerDisconnectAction": "DISCONNECT",
+  "@rowerDisconnectAction": {
+    "description": "Button to disconnect active rower"
+  },
+  "rowerResetSessionAction": "RESET",
+  "@rowerResetSessionAction": {
+    "description": "Button to reset the current rowing session"
+  },
+  "rowerDevicePickerTitle": "SELECT ROWER SOURCE",
+  "@rowerDevicePickerTitle": {
+    "description": "Title of the USB device picker bottom sheet"
+  },
+  "rowerScanUsbButton": "SCAN USB",
+  "@rowerScanUsbButton": {
+    "description": "Button to scan for attached USB serial devices"
+  },
+  "rowerUseMockButton": "USE MOCK SIMULATOR",
+  "@rowerUseMockButton": {
+    "description": "Button to connect to the deterministic mock simulator"
+  },
+  "rowerNoUsbDevices": "No USB serial devices detected. Plug in the WaterRower S4 via USB OTG and tap SCAN USB, or use the Mock Simulator.",
+  "@rowerNoUsbDevices": {
+    "description": "Empty state when no USB serial devices are found"
+  },
+  "rowerUsbIdsLabel": "VID: {vid}  PID: {pid}",
+  "@rowerUsbIdsLabel": {
+    "description": "Hex vendor and product IDs for a USB device",
+    "placeholders": {
+      "vid": {
+        "type": "String",
+        "example": "0x04D8"
+      },
+      "pid": {
+        "type": "String",
+        "example": "0x000A"
+      }
+    }
+  },
+  "rowerFailureNoDevices": "No USB serial devices found.",
+  "@rowerFailureNoDevices": {
+    "description": "Failure message when no USB devices are found"
+  },
+  "rowerFailurePermissionDenied": "USB permission denied. Reconnect cable and accept the prompt.",
+  "@rowerFailurePermissionDenied": {
+    "description": "Failure message when USB permission is denied"
+  },
+  "rowerFailurePortOpen": "Could not open USB serial port.",
+  "@rowerFailurePortOpen": {
+    "description": "Failure message when opening the USB serial port fails"
+  },
+  "rowerFailureDetached": "USB cable detached.",
+  "@rowerFailureDetached": {
+    "description": "Failure message when the USB cable is unplugged"
+  },
+  "rowerFailureUnsupported": "Physical USB Host requires Android. Use Mock Simulator here.",
+  "@rowerFailureUnsupported": {
+    "description": "Failure message when USB Host is not supported on current OS"
+  },
+  "rowerFailureUnexpected": "Unexpected USB serial error.",
+  "@rowerFailureUnexpected": {
+    "description": "Generic USB serial failure message"
+  },
+  "metricSplit500m": "/500M SPLIT",
+  "@metricSplit500m": {
+    "description": "Label for 500m split pace"
+  },
+  "metricStrokeRate": "STROKE RATE",
+  "@metricStrokeRate": {
+    "description": "Label for strokes per minute"
+  },
+  "metricSpmUnit": "SPM",
+  "@metricSpmUnit": {
+    "description": "Unit for strokes per minute"
+  },
+  "metricDistance": "DISTANCE",
+  "@metricDistance": {
+    "description": "Label for total distance"
+  },
+  "metricMetersUnit": "m",
+  "@metricMetersUnit": {
+    "description": "Unit for meters"
+  },
+  "metricElapsed": "ELAPSED",
+  "@metricElapsed": {
+    "description": "Label for elapsed workout time"
+  },
+  "metricWatts": "POWER",
+  "@metricWatts": {
+    "description": "Label for instantaneous watts"
+  },
+  "metricWattsUnit": "W",
+  "@metricWattsUnit": {
+    "description": "Unit for watts"
+  },
+  "metricCalories": "CALORIES",
+  "@metricCalories": {
+    "description": "Label for calories burned"
+  },
+  "metricKcalUnit": "kcal",
+  "@metricKcalUnit": {
+    "description": "Unit for kilocalories"
+  },
+  "metricTotalStrokes": "STROKES",
+  "@metricTotalStrokes": {
+    "description": "Label for total stroke count"
+  },
+  "metricSpeed": "SPEED",
+  "@metricSpeed": {
+    "description": "Label for boat speed"
+  },
+  "metricSpeedUnit": "m/s",
+  "@metricSpeedUnit": {
+    "description": "Unit for meters per second"
+  },
+  "metricHeartRate": "HEART RATE",
+  "@metricHeartRate": {
+    "description": "Label for heart rate"
+  },
+  "metricBpmUnit": "BPM",
+  "@metricBpmUnit": {
+    "description": "Unit for beats per minute"
+  },
+  "strokePhaseDrive": "DRIVE",
+  "@strokePhaseDrive": {
+    "description": "Stroke phase label during drive"
+  },
+  "strokePhaseRecovery": "RECOVERY",
+  "@strokePhaseRecovery": {
+    "description": "Stroke phase label during recovery"
+  },
+  "strokePhaseIdle": "IDLE",
+  "@strokePhaseIdle": {
+    "description": "Stroke phase label when idle"
+  },
+  "serialMonitorTitle": "RAW SERIAL LOG",
+  "@serialMonitorTitle": {
+    "description": "Title for the collapsible raw USB serial log panel"
+  },
+  "serialMonitorClear": "CLEAR",
+  "@serialMonitorClear": {
+    "description": "Button to clear the raw serial log"
+  },
+  "serialMonitorFramesCount": "{count} FRAMES",
+  "@serialMonitorFramesCount": {
+    "description": "Count of parsed serial frames",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "serialMonitorEmpty": "Waiting for USB Serial frames (TX/RX)...",
+  "@serialMonitorEmpty": {
+    "description": "Empty state for the raw serial log"
   }
 }

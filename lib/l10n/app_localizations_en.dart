@@ -152,4 +152,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retryButton => 'RETRY';
+
+  @override
+  String get freeRowTitle => 'FREE ROW';
+
+  @override
+  String get freeRowSubtitle => 'LIVE S4 TELEMETRY & SERIAL TESTBED';
+
+  @override
+  String get rowerStatusConnected => 'CONNECTED';
+
+  @override
+  String get rowerStatusConnecting => 'CONNECTING';
+
+  @override
+  String get rowerStatusScanning => 'SCANNING';
+
+  @override
+  String get rowerStatusDisconnected => 'DISCONNECTED';
+
+  @override
+  String get rowerStatusPermissionDenied => 'USB PERMISSION DENIED';
+
+  @override
+  String get rowerStatusError => 'CONNECTION ERROR';
+
+  @override
+  String get rowerMockBadge => 'SIM';
+
+  @override
+  String get rowerConnectAction => 'CONNECT ROWER';
+
+  @override
+  String get rowerDisconnectAction => 'DISCONNECT';
+
+  @override
+  String get rowerResetSessionAction => 'RESET';
+
+  @override
+  String get rowerDevicePickerTitle => 'SELECT ROWER SOURCE';
+
+  @override
+  String get rowerScanUsbButton => 'SCAN USB';
+
+  @override
+  String get rowerUseMockButton => 'USE MOCK SIMULATOR';
+
+  @override
+  String get rowerNoUsbDevices =>
+      'No USB serial devices detected. Plug in the WaterRower S4 via USB OTG and tap SCAN USB, or use the Mock Simulator.';
+
+  @override
+  String rowerUsbIdsLabel(String vid, String pid) {
+    return 'VID: $vid  PID: $pid';
+  }
+
+  @override
+  String get rowerFailureNoDevices => 'No USB serial devices found.';
+
+  @override
+  String get rowerFailurePermissionDenied =>
+      'USB permission denied. Reconnect cable and accept the prompt.';
+
+  @override
+  String get rowerFailurePortOpen => 'Could not open USB serial port.';
+
+  @override
+  String get rowerFailureDetached => 'USB cable detached.';
+
+  @override
+  String get rowerFailureUnsupported =>
+      'Physical USB Host requires Android. Use Mock Simulator here.';
+
+  @override
+  String get rowerFailureUnexpected => 'Unexpected USB serial error.';
+
+  @override
+  String get metricSplit500m => '/500M SPLIT';
+
+  @override
+  String get metricStrokeRate => 'STROKE RATE';
+
+  @override
+  String get metricSpmUnit => 'SPM';
+
+  @override
+  String get metricDistance => 'DISTANCE';
+
+  @override
+  String get metricMetersUnit => 'm';
+
+  @override
+  String get metricElapsed => 'ELAPSED';
+
+  @override
+  String get metricWatts => 'POWER';
+
+  @override
+  String get metricWattsUnit => 'W';
+
+  @override
+  String get metricCalories => 'CALORIES';
+
+  @override
+  String get metricKcalUnit => 'kcal';
+
+  @override
+  String get metricTotalStrokes => 'STROKES';
+
+  @override
+  String get metricSpeed => 'SPEED';
+
+  @override
+  String get metricSpeedUnit => 'm/s';
+
+  @override
+  String get metricHeartRate => 'HEART RATE';
+
+  @override
+  String get metricBpmUnit => 'BPM';
+
+  @override
+  String get strokePhaseDrive => 'DRIVE';
+
+  @override
+  String get strokePhaseRecovery => 'RECOVERY';
+
+  @override
+  String get strokePhaseIdle => 'IDLE';
+
+  @override
+  String get serialMonitorTitle => 'RAW SERIAL LOG';
+
+  @override
+  String get serialMonitorClear => 'CLEAR';
+
+  @override
+  String serialMonitorFramesCount(int count) {
+    return '$count FRAMES';
+  }
+
+  @override
+  String get serialMonitorEmpty => 'Waiting for USB Serial frames (TX/RX)...';
 }

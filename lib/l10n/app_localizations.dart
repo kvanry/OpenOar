@@ -339,6 +339,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RETRY'**
   String get retryButton;
+
+  /// Title for the Free Row telemetry screen
+  ///
+  /// In en, this message translates to:
+  /// **'FREE ROW'**
+  String get freeRowTitle;
+
+  /// Subtitle on the Free Row screen
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE S4 TELEMETRY & SERIAL TESTBED'**
+  String get freeRowSubtitle;
+
+  /// Status label when rower is connected
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECTED'**
+  String get rowerStatusConnected;
+
+  /// Status label when rower is connecting
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECTING'**
+  String get rowerStatusConnecting;
+
+  /// Status label when scanning for USB devices
+  ///
+  /// In en, this message translates to:
+  /// **'SCANNING'**
+  String get rowerStatusScanning;
+
+  /// Status label when rower is disconnected
+  ///
+  /// In en, this message translates to:
+  /// **'DISCONNECTED'**
+  String get rowerStatusDisconnected;
+
+  /// Status label when USB host permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'USB PERMISSION DENIED'**
+  String get rowerStatusPermissionDenied;
+
+  /// Status label when rower connection fails
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECTION ERROR'**
+  String get rowerStatusError;
+
+  /// Short badge indicating mock simulator mode
+  ///
+  /// In en, this message translates to:
+  /// **'SIM'**
+  String get rowerMockBadge;
+
+  /// Button to open the rower device picker
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECT ROWER'**
+  String get rowerConnectAction;
+
+  /// Button to disconnect active rower
+  ///
+  /// In en, this message translates to:
+  /// **'DISCONNECT'**
+  String get rowerDisconnectAction;
+
+  /// Button to reset the current rowing session
+  ///
+  /// In en, this message translates to:
+  /// **'RESET'**
+  String get rowerResetSessionAction;
+
+  /// Title of the USB device picker bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'SELECT ROWER SOURCE'**
+  String get rowerDevicePickerTitle;
+
+  /// Button to scan for attached USB serial devices
+  ///
+  /// In en, this message translates to:
+  /// **'SCAN USB'**
+  String get rowerScanUsbButton;
+
+  /// Button to connect to the deterministic mock simulator
+  ///
+  /// In en, this message translates to:
+  /// **'USE MOCK SIMULATOR'**
+  String get rowerUseMockButton;
+
+  /// Empty state when no USB serial devices are found
+  ///
+  /// In en, this message translates to:
+  /// **'No USB serial devices detected. Plug in the WaterRower S4 via USB OTG and tap SCAN USB, or use the Mock Simulator.'**
+  String get rowerNoUsbDevices;
+
+  /// Hex vendor and product IDs for a USB device
+  ///
+  /// In en, this message translates to:
+  /// **'VID: {vid}  PID: {pid}'**
+  String rowerUsbIdsLabel(String vid, String pid);
+
+  /// Failure message when no USB devices are found
+  ///
+  /// In en, this message translates to:
+  /// **'No USB serial devices found.'**
+  String get rowerFailureNoDevices;
+
+  /// Failure message when USB permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'USB permission denied. Reconnect cable and accept the prompt.'**
+  String get rowerFailurePermissionDenied;
+
+  /// Failure message when opening the USB serial port fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open USB serial port.'**
+  String get rowerFailurePortOpen;
+
+  /// Failure message when the USB cable is unplugged
+  ///
+  /// In en, this message translates to:
+  /// **'USB cable detached.'**
+  String get rowerFailureDetached;
+
+  /// Failure message when USB Host is not supported on current OS
+  ///
+  /// In en, this message translates to:
+  /// **'Physical USB Host requires Android. Use Mock Simulator here.'**
+  String get rowerFailureUnsupported;
+
+  /// Generic USB serial failure message
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected USB serial error.'**
+  String get rowerFailureUnexpected;
+
+  /// Label for 500m split pace
+  ///
+  /// In en, this message translates to:
+  /// **'/500M SPLIT'**
+  String get metricSplit500m;
+
+  /// Label for strokes per minute
+  ///
+  /// In en, this message translates to:
+  /// **'STROKE RATE'**
+  String get metricStrokeRate;
+
+  /// Unit for strokes per minute
+  ///
+  /// In en, this message translates to:
+  /// **'SPM'**
+  String get metricSpmUnit;
+
+  /// Label for total distance
+  ///
+  /// In en, this message translates to:
+  /// **'DISTANCE'**
+  String get metricDistance;
+
+  /// Unit for meters
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get metricMetersUnit;
+
+  /// Label for elapsed workout time
+  ///
+  /// In en, this message translates to:
+  /// **'ELAPSED'**
+  String get metricElapsed;
+
+  /// Label for instantaneous watts
+  ///
+  /// In en, this message translates to:
+  /// **'POWER'**
+  String get metricWatts;
+
+  /// Unit for watts
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get metricWattsUnit;
+
+  /// Label for calories burned
+  ///
+  /// In en, this message translates to:
+  /// **'CALORIES'**
+  String get metricCalories;
+
+  /// Unit for kilocalories
+  ///
+  /// In en, this message translates to:
+  /// **'kcal'**
+  String get metricKcalUnit;
+
+  /// Label for total stroke count
+  ///
+  /// In en, this message translates to:
+  /// **'STROKES'**
+  String get metricTotalStrokes;
+
+  /// Label for boat speed
+  ///
+  /// In en, this message translates to:
+  /// **'SPEED'**
+  String get metricSpeed;
+
+  /// Unit for meters per second
+  ///
+  /// In en, this message translates to:
+  /// **'m/s'**
+  String get metricSpeedUnit;
+
+  /// Label for heart rate
+  ///
+  /// In en, this message translates to:
+  /// **'HEART RATE'**
+  String get metricHeartRate;
+
+  /// Unit for beats per minute
+  ///
+  /// In en, this message translates to:
+  /// **'BPM'**
+  String get metricBpmUnit;
+
+  /// Stroke phase label during drive
+  ///
+  /// In en, this message translates to:
+  /// **'DRIVE'**
+  String get strokePhaseDrive;
+
+  /// Stroke phase label during recovery
+  ///
+  /// In en, this message translates to:
+  /// **'RECOVERY'**
+  String get strokePhaseRecovery;
+
+  /// Stroke phase label when idle
+  ///
+  /// In en, this message translates to:
+  /// **'IDLE'**
+  String get strokePhaseIdle;
+
+  /// Title for the collapsible raw USB serial log panel
+  ///
+  /// In en, this message translates to:
+  /// **'RAW SERIAL LOG'**
+  String get serialMonitorTitle;
+
+  /// Button to clear the raw serial log
+  ///
+  /// In en, this message translates to:
+  /// **'CLEAR'**
+  String get serialMonitorClear;
+
+  /// Count of parsed serial frames
+  ///
+  /// In en, this message translates to:
+  /// **'{count} FRAMES'**
+  String serialMonitorFramesCount(int count);
+
+  /// Empty state for the raw serial log
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for USB Serial frames (TX/RX)...'**
+  String get serialMonitorEmpty;
 }
 
 class _AppLocalizationsDelegate

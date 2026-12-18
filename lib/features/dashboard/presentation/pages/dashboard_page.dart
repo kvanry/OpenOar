@@ -13,6 +13,7 @@ import 'package:open_oar/features/dashboard/domain/entities/daily_plan_item.dart
 import 'package:open_oar/features/dashboard/domain/entities/dashboard_snapshot.dart';
 import 'package:open_oar/features/dashboard/domain/entities/rowing_goal.dart';
 import 'package:open_oar/features/dashboard/presentation/widgets/tron_workout_graph.dart';
+import 'package:open_oar/features/free_row/presentation/pages/free_row_page.dart';
 
 /// Post-login rower command deck showing today's plans, goals,
 /// animated 7-day telemetry, and (on tablet) quick-launch workout actions.
@@ -97,9 +98,10 @@ class DashboardPage extends StatelessWidget {
                                   context,
                                   l10n.startGameComingSoon,
                                 ),
-                                onFreeRow: () => _showLaunchBanner(
-                                  context,
-                                  l10n.freeRowComingSoon,
+                                onFreeRow: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const FreeRowPage(),
+                                  ),
                                 ),
                               )
                             : _PhoneDashboardBody(
